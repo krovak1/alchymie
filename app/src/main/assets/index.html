@@ -1,0 +1,483 @@
+<!DOCTYPE html>
+<html lang="cs">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
+<meta name="theme-color" content="#1b1220">
+<title>Alchymie</title>
+<style>
+/* VOICE hravá alchymistická dílna, klidná, bez spěchu
+   IDEA stůl alchymisty: kotlík uprostřed, police s lahvičkami prvků
+   PICTURE bublající kotlík se dvěma miskami, do kterých se prvky vkládají
+   COLOUR švestková tma, měděnka (verdigris) jako akcent, pergamen ve světlém režimu
+   TYPE systémové bezpatkové, tučné nadpisy
+   LAYOUT nahoře kotlík, pod ním vyhledávání a mřížka prvků, vše na jeden palec */
+:root{color-scheme:light dark;
+--bg:light-dark(#f3ead8,#1b1220);--panel:light-dark(#e8dcc3,#261a2d);--tile:light-dark(#fffaf0,#2f2238);
+--ink:light-dark(#2a1830,#f1e7d6);--mut:light-dark(#6b5a6e,#a99bab);--acc:light-dark(#127a5c,#4fd1a5);
+--acc2:light-dark(#b0452f,#ff8a6b);--line:light-dark(#d4c4a5,#3d2d47);--glow:light-dark(#127a5c33,#4fd1a540)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;user-select:none;-webkit-user-select:none}
+button{font:inherit;color:inherit;cursor:pointer}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+
+<style>
+.top{position:sticky;top:0;z-index:5;background:var(--bg);padding:max(10px,env(safe-area-inset-top)) 14px 8px;display:flex;align-items:center;gap:10px}
+.top h1{font-size:22px;line-height:1.05;margin:0;font-weight:800;letter-spacing:-.01em;flex:1}
+.cnt{font-variant-numeric:tabular-nums;font-weight:700;color:var(--acc);white-space:nowrap}
+.ib{min-width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font-size:15px;font-weight:600;padding:0 12px}
+.ib:focus-visible,.tile:focus-visible,.slot:focus-visible,.tab:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.bar{height:6px;margin:0 14px;border-radius:3px;background:var(--panel);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--acc);width:0;transition:width .5s}
+</style>
+<header class="top">
+  <h1>Alchymie</h1>
+  <span class="cnt" id="cnt">4 / 0</span>
+  <button class="ib" id="hintBtn" aria-label="Nápověda">💡</button>
+  <button class="ib" id="menuBtn" aria-label="Menu">☰</button>
+</header>
+<div class="bar"><i id="bar"></i></div>
+
+<style>
+.lab{position:relative;margin:10px 14px 0;border-radius:22px;background:var(--panel);overflow:hidden;min-height:210px;display:grid;place-items:center}
+.lab svg.pot{position:absolute;inset:auto 0 0 0;width:100%;height:150px}
+.mix{position:relative;display:flex;align-items:center;gap:10px;padding:42px 10px 74px}
+.slot{width:92px;height:92px;border-radius:20px;border:2px dashed var(--line);background:var(--tile);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px;transition:transform .15s,border-color .15s}
+.slot.f{border-style:solid;border-color:var(--acc);box-shadow:0 0 0 6px var(--glow)}
+.slot .e{font-size:38px;line-height:1}
+.slot .n{font-size:12px;font-weight:600;text-align:center;line-height:1.1;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.slot .ph{font-size:12px;color:var(--mut);text-align:center}
+.plus{font-size:26px;font-weight:800;color:var(--mut)}
+.shake{animation:sh .4s}
+@keyframes sh{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
+.msg{position:absolute;left:0;right:0;top:12px;text-align:center;font-size:14px;font-weight:600;color:var(--mut);padding:0 12px;min-height:20px}
+.bub{animation:bub 2.6s infinite ease-in;transform-origin:center}
+@keyframes bub{0%{transform:translateY(0);opacity:0}20%{opacity:.9}100%{transform:translateY(-40px);opacity:0}}
+</style>
+<section class="lab" aria-label="Kotlík">
+  <svg class="pot" viewBox="0 0 400 150" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
+    <defs>
+      <radialGradient id="liq" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#7dffd0"/><stop offset="1" stop-color="#1f9b74"/></radialGradient>
+      <linearGradient id="iron" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#4a3b52"/><stop offset="1" stop-color="#1a1220"/></linearGradient>
+    </defs>
+    <ellipse cx="200" cy="146" rx="150" ry="8" fill="#000" opacity=".18"/>
+    <path d="M70 70 Q70 145 200 145 Q330 145 330 70 Z" fill="url(#iron)"/>
+    <ellipse cx="200" cy="70" rx="132" ry="18" fill="url(#liq)"/>
+    <ellipse cx="200" cy="70" rx="132" ry="18" fill="none" stroke="#5e4c68" stroke-width="8"/>
+    <path d="M90 100 Q100 132 150 140" stroke="#ffffff22" stroke-width="5" fill="none" stroke-linecap="round"/>
+    <g fill="#9effdc">
+      <circle class="bub" cx="150" cy="66" r="5" style="animation-delay:0s"/>
+      <circle class="bub" cx="235" cy="68" r="7" style="animation-delay:.9s"/>
+      <circle class="bub" cx="275" cy="64" r="4" style="animation-delay:1.7s"/>
+      <circle class="bub" cx="190" cy="70" r="3" style="animation-delay:2.2s"/>
+    </g>
+  </svg>
+  <div class="mix">
+    <button class="slot" id="s0" aria-label="První prvek"><span class="ph">Vyber<br>prvek</span></button>
+    <span class="plus">+</span>
+    <button class="slot" id="s1" aria-label="Druhý prvek"><span class="ph">Vyber<br>prvek</span></button>
+  </div>
+  <div class="msg" id="msg" aria-live="polite">Klepni na dva prvky a smíchej je</div>
+</section>
+
+<style>
+.tools{display:flex;gap:8px;padding:12px 14px 6px;align-items:center;flex-wrap:wrap}
+.tabs{display:flex;background:var(--panel);border-radius:12px;padding:3px}
+.tab{border:0;background:none;height:38px;padding:0 14px;border-radius:9px;font-weight:600;font-size:15px;color:var(--mut)}
+.tab[aria-selected=true]{background:var(--tile);color:var(--ink);box-shadow:0 1px 3px #0002}
+.srch{flex:1 1 140px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--tile);color:var(--ink);font-size:16px;padding:0 12px}
+.srch:focus{outline:2px solid var(--acc)}
+.sort{height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:14px;padding:0 8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;padding:6px 14px calc(24px + env(safe-area-inset-bottom))}
+.tile{position:relative;border:1px solid var(--line);background:var(--tile);border-radius:16px;height:86px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:4px;transition:transform .12s}
+.tile:active{transform:scale(.94)}
+.tile .e{font-size:32px;line-height:1}
+.tile .n{font-size:12px;font-weight:600;line-height:1.1;text-align:center;max-width:100%;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.tile.done{opacity:.45}
+.tile.new::after{content:"";position:absolute;top:7px;right:7px;width:8px;height:8px;border-radius:50%;background:var(--acc2)}
+.tile.sel{border-color:var(--acc);box-shadow:0 0 0 3px var(--glow)}
+.empty{grid-column:1/-1;text-align:center;color:var(--mut);padding:30px 10px}
+.rl{padding:6px 14px 30px;display:flex;flex-direction:column;gap:6px}
+.rc{display:flex;align-items:center;gap:8px;background:var(--tile);border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-size:15px}
+.rc b{font-weight:700}.rc .eq{color:var(--mut)}
+.rc .r{margin-left:auto;font-weight:700;color:var(--acc);text-align:right}
+</style>
+<div class="tools">
+  <div class="tabs" role="tablist">
+    <button class="tab" role="tab" id="tabE" aria-selected="true">Prvky</button>
+    <button class="tab" role="tab" id="tabR" aria-selected="false">Recepty</button>
+  </div>
+  <input class="srch" id="q" type="search" placeholder="Hledat…" autocomplete="off">
+  <select class="sort" id="sort" aria-label="Řazení">
+    <option value="d">Podle objevení</option>
+    <option value="a">Abecedně</option>
+  </select>
+</div>
+<main id="list"></main>
+
+<style>
+.ov{position:fixed;inset:0;z-index:20;background:#0009;display:none;align-items:center;justify-content:center;padding:20px}
+.ov.on{display:flex}
+.dlg{background:var(--bg);color:var(--ink);border-radius:24px;padding:22px;width:min(380px,100%);text-align:center;box-shadow:0 20px 60px #0007;animation:pop .35s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{transform:scale(.7);opacity:0}}
+.dlg .big{font-size:76px;line-height:1.1}
+.dlg h2{margin:6px 0 4px;font-size:26px;line-height:1.1}
+.dlg p{margin:6px 0;color:var(--mut);font-size:15px}
+.dlg .row{display:flex;gap:8px;justify-content:center;margin-top:16px;flex-wrap:wrap}
+.btn{height:46px;border-radius:14px;border:0;padding:0 20px;font-weight:700;background:var(--acc);color:light-dark(#fff,#0d1f19)}
+.btn.g{background:var(--panel);color:var(--ink);border:1px solid var(--line)}
+.btn.w{background:var(--acc2);color:#fff}
+.kick{font-size:13px;font-weight:700;color:var(--acc);text-transform:none}
+</style>
+<div class="ov" id="ov" role="dialog" aria-modal="true"><div class="dlg" id="dlg"></div></div>
+
+<script>
+{
+// ---------- DATA: Název|ikona|A+B;C+D ----------
+const RAW=`Voda|💧|
+Oheň|🔥|
+Země|🌍|
+Vzduch|💨|
+Láva|🟠|Oheň+Země
+Pára|♨️|Voda+Oheň
+Bláto|🟤|Voda+Země
+Prach|🌫️|Země+Vzduch
+Energie|⚡|Oheň+Vzduch
+Déšť|🌧️|Voda+Vzduch
+Moře|🌊|Voda+Voda
+Tlak|🗜️|Vzduch+Vzduch
+Vítr|🍃|Vzduch+Tlak
+Kámen|🪨|Láva+Voda;Láva+Vzduch
+Sopka|🌋|Láva+Země
+Oblak|☁️|Pára+Vzduch
+Nebe|🌤️|Oblak+Vzduch
+Kov|🔩|Kámen+Oheň
+Písek|🟨|Kámen+Vzduch;Kámen+Voda
+Hora|⛰️|Kámen+Kámen;Země+Tlak
+Sklo|🪟|Písek+Oheň
+Hlína|🫙|Bláto+Písek
+Cihla|🧱|Bláto+Oheň
+Keramika|🏺|Hlína+Oheň
+Blesk|🌩️|Oblak+Energie
+Bouře|⛈️|Oblak+Blesk;Déšť+Blesk
+Tornádo|🌪️|Vítr+Bouře;Vítr+Vítr
+Zemětřesení|💥|Země+Energie
+Život|🧬|Moře+Blesk;Bláto+Blesk
+Bakterie|🦠|Život+Bláto
+Rostlina|🌱|Život+Země;Déšť+Země
+Strom|🌳|Rostlina+Země
+Les|🌲|Strom+Strom
+Slunce|☀️|Oheň+Nebe
+Květina|🌸|Rostlina+Slunce
+Měsíc|🌙|Nebe+Kámen
+Noc|🌃|Nebe+Měsíc
+Hvězda|⭐|Nebe+Noc
+Vesmír|🌌|Hvězda+Hvězda
+Planeta|🪐|Vesmír+Země
+Duha|🌈|Déšť+Slunce
+Mráz|❄️|Vítr+Noc;Vzduch+Hora
+Jeskyně|🕳️|Hora+Vítr
+Sníh|🌨️|Déšť+Mráz
+Led|🧊|Voda+Mráz
+Ledovec|🏔️|Hora+Sníh;Led+Hora
+Řeka|🏞️|Voda+Hora
+Jezero|🛶|Řeka+Země
+Poušť|🏜️|Písek+Písek;Písek+Slunce
+Kaktus|🌵|Rostlina+Poušť
+Oáza|🌴|Poušť+Voda
+Pyramida|🔺|Poušť+Kámen
+Pláž|🏖️|Moře+Písek
+Ostrov|🏝️|Moře+Sopka
+Bažina|🪷|Bláto+Rostlina
+Ryba|🐟|Bakterie+Moře
+Velryba|🐋|Ryba+Moře
+Mušle|🐚|Pláž+Život
+Perla|🦪|Mušle+Písek
+Zvíře|🐾|Ryba+Země
+Pták|🐦|Zvíře+Vzduch
+Vejce|🥚|Pták+Pták
+Omeleta|🍳|Vejce+Oheň
+Ještěr|🦎|Vejce+Bažina
+Dinosaurus|🦖|Ještěr+Čas
+Drak|🐉|Dinosaurus+Oheň
+Fosilie|🦴|Dinosaurus+Kámen
+Ropa|🛢️|Fosilie+Tlak
+Krokodýl|🐊|Zvíře+Bažina
+Žába|🐸|Zvíře+Jezero
+Hmyz|🐛|Život+Prach
+Motýl|🦋|Hmyz+Duha
+Včela|🐝|Hmyz+Květina
+Med|🍯|Včela+Květina
+Pavouk|🕷️|Hmyz+Zvíře
+Pavučina|🕸️|Pavouk+Dům
+Chobotnice|🐙|Moře+Pavouk
+Netopýr|🦇|Pták+Jeskyně
+Tučňák|🐧|Pták+Led
+Medvěd|🐻|Zvíře+Les
+Lední medvěd|🐻‍❄️|Medvěd+Sníh
+Velbloud|🐫|Zvíře+Poušť
+Kůň|🐎|Zvíře+Vítr
+Jednorožec|🦄|Kůň+Duha
+Pegas|🪽|Kůň+Pták
+Pole|🟩|Země+Nástroj
+Kráva|🐄|Zvíře+Pole
+Slepice|🐔|Pták+Pole
+Člověk|🧍|Hlína+Život
+Mléko|🥛|Kráva+Člověk
+Sýr|🧀|Mléko+Bakterie
+Máslo|🧈|Mléko+Tlak
+Myš|🐭|Zvíře+Sýr
+Kočka|🐈|Zvíře+Mléko
+Pes|🐕|Zvíře+Člověk
+Vlk|🐺|Pes+Les
+Dítě|👶|Člověk+Člověk
+Láska|❤️|Člověk+Květina
+Čas|⏳|Písek+Sklo
+Hodiny|⏰|Čas+Nástroj
+Stáří|👴|Člověk+Čas
+Smrt|☠️|Stáří+Čas
+Duch|👻|Smrt+Dům;Smrt+Hrad
+Mumie|🧟|Pyramida+Smrt
+Upír|🧛|Člověk+Noc
+Čert|😈|Duch+Oheň
+Anděl|👼|Duch+Nebe
+Mikuláš|🎅|Anděl+Čert
+Kouzlo|✨|Duch+Energie
+Čaroděj|🧙|Člověk+Kouzlo
+Víla|🧚|Kouzlo+Květina
+Golem|🗿|Hlína+Kouzlo
+Lektvar|🧪|Čaroděj+Voda
+Nástroj|🔨|Člověk+Kámen
+Kolo|🛞|Kámen+Nástroj
+Kovář|⚒️|Člověk+Kov
+Meč|🗡️|Kovář+Kov
+Žralok|🦈|Ryba+Meč
+Rytíř|🛡️|Člověk+Meč
+Dům|🏠|Cihla+Cihla
+Hrad|🏰|Dům+Rytíř
+Král|👑|Hrad+Člověk
+Princezna|👸|Král+Květina
+Pohádka|📖|Drak+Princezna
+Vesnice|🏘️|Dům+Dům
+Město|🏙️|Vesnice+Vesnice
+Silnice|🛣️|Kámen+Vesnice
+Dřevo|🪵|Strom+Nástroj
+Uhlí|⬛|Dřevo+Oheň;Strom+Oheň
+Popel|⚱️|Uhlí+Oheň
+Diamant|💎|Uhlí+Tlak
+Ocel|🏗️|Kov+Uhlí
+Rez|🟫|Kov+Voda
+Zlato|🪙|Kov+Slunce
+Kámen mudrců|🔮|Lektvar+Zlato
+Nábytek|🪑|Dřevo+Nástroj
+Postel|🛏️|Nábytek+Člověk
+Papír|📄|Dřevo+Tlak
+Kniha|📕|Papír+Papír
+Knihovna|📚|Kniha+Dům
+Škola|🏫|Knihovna+Člověk
+Věda|🔬|Škola+Sklo
+Mapa|🗺️|Papír+Země
+Kompas|🧭|Mapa+Kov
+Peníze|💵|Zlato+Papír
+Banka|🏦|Peníze+Dům
+Obchod|🏪|Peníze+Vesnice
+Hobbymarket|🛠️|Obchod+Nástroj
+Prsten|💍|Zlato+Diamant
+Svatba|💒|Láska+Prsten
+Rodina|👪|Svatba+Dítě
+Obilí|🌾|Rostlina+Pole
+Farmář|🧑‍🌾|Člověk+Pole
+Mouka|🥣|Obilí+Kámen
+Těsto|🫓|Mouka+Voda
+Chléb|🍞|Těsto+Oheň
+Knedlík|🥟|Těsto+Pára
+Maso|🍖|Zvíře+Oheň
+Svíčková|🍛|Knedlík+Maso
+Pivo|🍺|Obilí+Bakterie
+Hospoda|🍻|Pivo+Dům
+Ovoce|🍎|Strom+Květina
+Hrozny|🍇|Ovoce+Slunce
+Víno|🍷|Hrozny+Čas
+Džus|🧃|Ovoce+Tlak
+Slivovice|🥃|Ovoce+Oheň
+Koláč|🥧|Ovoce+Těsto
+Svíčka|🕯️|Včela+Oheň
+Dort|🎂|Koláč+Svíčka
+Oslava|🎉|Dort+Člověk
+Čaj|🍵|Rostlina+Pára
+Káva|☕|Čaj+Energie
+Rybář|🎣|Člověk+Ryba
+Mořská panna|🧜‍♀️|Moře+Člověk
+Loď|⛵|Dřevo+Moře
+Námořník|⚓|Člověk+Loď
+Pirát|🏴‍☠️|Námořník+Meč
+Poklad|🧰|Pirát+Zlato
+Vůz|🛒|Kolo+Dřevo
+Motor|⚙️|Kov+Pára
+Auto|🚗|Vůz+Motor
+Kolej|🛤️|Ocel+Silnice
+Vlak|🚂|Kolej+Motor
+Parník|🚢|Loď+Motor
+Letadlo|✈️|Auto+Pták;Motor+Pták
+Raketa|🚀|Letadlo+Vesmír
+Astronaut|🧑‍🚀|Člověk+Raketa
+Satelit|🛰️|Raketa+Planeta;Kov+Vesmír
+Továrna|🏭|Dům+Motor
+Smog|😷|Továrna+Vzduch
+Benzín|⛽|Ropa+Továrna
+Plast|🧴|Ropa+Věda
+Mrakodrap|🏢|Dům+Ocel
+Most|🌉|Ocel+Řeka
+Elektřina|🔌|Energie+Kov
+Žárovka|💡|Elektřina+Sklo
+Počítač|💻|Elektřina+Věda
+Internet|🌐|Počítač+Počítač
+Telefon|📱|Počítač+Člověk
+Robot|🤖|Počítač+Nástroj
+Fotoaparát|📷|Sklo+Počítač
+Televize|📺|Počítač+Fotoaparát
+Hudba|🎵|Pták+Člověk
+Kytara|🎸|Hudba+Dřevo
+Rádio|📻|Elektřina+Hudba
+Koncert|🎤|Kytara+Elektřina
+Lék|💊|Rostlina+Věda
+Doktor|🧑‍⚕️|Člověk+Lék
+Nemocnice|🏥|Lék+Dům
+Vánoční stromek|🎄|Strom+Sníh
+Dárek|🎁|Papír+Láska
+Ježíšek|🔔|Vánoční stromek+Dárek
+Kapr|🐠|Ryba+Vánoční stromek
+Sněhulák|☃️|Sníh+Člověk`;
+
+const START=['Voda','Oheň','Země','Vzduch'];
+const GOAL='Kámen mudrců';
+const EL={},REC={},USES={};const ORDER=[];
+const key=(a,b)=>a<b?a+'+'+b:b+'+'+a;
+for(const line of RAW.split('\n')){
+  const [n,i,r]=line.split('|');EL[n]={n,i};ORDER.push(n);
+  if(r) for(const p of r.split(';')){const [a,b]=p.split('+');REC[key(a,b)]=n;(USES[a]=USES[a]||new Set).add(key(a,b));(USES[b]=USES[b]||new Set).add(key(a,b))}
+}
+const TOTAL=ORDER.length;
+
+// ---------- STAV ----------
+const SK='alchymie.v1';
+let S={found:[...START],pairs:[],fresh:[]};
+try{const s=JSON.parse(localStorage.getItem(SK)||'null');if(s&&Array.isArray(s.found))S=Object.assign(S,s)}catch(e){}
+S.found=S.found.filter(n=>EL[n]);
+let F=new Set(S.found),P=new Set(S.pairs),N=new Set(S.fresh||[]);
+const save=()=>{S.found=[...F];S.pairs=[...P];S.fresh=[...N];try{localStorage.setItem(SK,JSON.stringify(S))}catch(e){}};
+
+let slots=[null,null],tab='e',busy=false;
+const $=id=>document.getElementById(id);
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+
+function exhausted(n){const u=USES[n];if(!u)return true;for(const k of u){if(!F.has(REC[k]))return false}return true}
+
+function head(){$('cnt').textContent=F.size+' / '+TOTAL;$('bar').style.width=(F.size/TOTAL*100)+'%'}
+
+function renderSlots(){
+  slots.forEach((n,i)=>{const s=$('s'+i);
+    if(n){s.className='slot f';s.innerHTML='<span class="e">'+EL[n].i+'</span><span class="n">'+esc(n)+'</span>'}
+    else{s.className='slot';s.innerHTML='<span class="ph">Vyber<br>prvek</span>'}});
+}
+
+function renderList(){
+  const q=norm($('q').value.trim());const L=$('list');
+  if(tab==='e'){
+    let arr=[...F];if($('sort').value==='a')arr.sort((a,b)=>a.localeCompare(b,'cs'));
+    if(q)arr=arr.filter(n=>norm(n).includes(q));
+    L.innerHTML='<div class="grid">'+(arr.length?arr.map(n=>{
+      const c=['tile'];if(exhausted(n))c.push('done');if(N.has(n))c.push('new');if(slots.includes(n))c.push('sel');
+      return '<button class="'+c.join(' ')+'" data-n="'+esc(n)+'"><span class="e">'+EL[n].i+'</span><span class="n">'+esc(n)+'</span></button>'}).join('')
+      :'<div class="empty">Nic takového zatím nemáš.</div>')+'</div>';
+  }else{
+    let arr=[...P].reverse();
+    if(q)arr=arr.filter(k=>norm(k+'+'+REC[k]).includes(q));
+    L.innerHTML='<div class="rl">'+(arr.length?arr.map(k=>{const [a,b]=k.split('+');const r=REC[k];
+      return '<div class="rc">'+EL[a].i+' <b>'+esc(a)+'</b><span class="eq">+</span>'+EL[b].i+' <b>'+esc(b)+'</b><span class="r">= '+EL[r].i+' '+esc(r)+'</span></div>'}).join('')
+      :'<div class="empty">Zatím žádné objevené recepty.</div>')+'</div>';
+  }
+}
+
+function msg(t){$('msg').textContent=t}
+function buzz(ms){try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}}
+
+function pick(n){
+  if(busy)return;N.delete(n);
+  const i=slots[0]===null?0:(slots[1]===null?1:-1);
+  if(i<0){slots=[n,null]}else slots[i]=n;
+  renderSlots();renderList();
+  if(slots[0]&&slots[1]){busy=true;setTimeout(combine,280)}
+  else msg('Vyber druhý prvek');
+}
+
+function combine(){
+  const [a,b]=slots;const k=key(a,b);const r=REC[k];
+  if(!r){
+    $('s0').classList.add('shake');$('s1').classList.add('shake');buzz(40);
+    msg(a+' + '+b+' … nic se nestalo');
+    setTimeout(()=>{slots=[null,null];renderSlots();renderList();busy=false},450);
+    return;
+  }
+  const isNew=!F.has(r);P.add(k);
+  if(isNew){F.add(r);N.add(r)}
+  save();head();slots=[null,null];renderSlots();renderList();busy=false;
+  if(isNew){buzz([30,40,60]);msg('Objeveno: '+r);showNew(r,a,b)}
+  else{msg(a+' + '+b+' = '+r+' (už máš)')}
+}
+
+function dlg(html){$('dlg').innerHTML=html;$('ov').classList.add('on')}
+function close(){$('ov').classList.remove('on')}
+window.onBack=()=>{if($('ov').classList.contains('on')){close();return true}if(slots[0]||slots[1]){slots=[null,null];renderSlots();renderList();return true}return false};
+
+function showNew(r,a,b){
+  const end=r===GOAL,all=F.size===TOTAL;
+  dlg('<div class="kick">'+(end?'Velké dílo dokonáno!':'Nový prvek')+'</div><div class="big">'+EL[r].i+'</div><h2>'+esc(r)+'</h2><p>'+esc(a)+' + '+esc(b)+'</p>'+
+    (end?'<p>Vytvořil jsi kámen mudrců. Hrát můžeš dál, objevit zbývá '+(TOTAL-F.size)+' prvků.</p>':'')+
+    (all?'<p>Objevil jsi všech '+TOTAL+' prvků. Gratuluju, mistře alchymisto!</p>':'')+
+    (!USES[r]&&!end?'<p>Tohle je konečný prvek, dál se kombinovat nedá.</p>':'')+
+    '<div class="row"><button class="btn" data-act="close">Pokračovat</button></div>');
+}
+
+function hint(){
+  const cand=[];
+  for(const k in REC){const r=REC[k];if(F.has(r))continue;const [a,b]=k.split('+');if(F.has(a)&&F.has(b))cand.push(k)}
+  if(!cand.length){dlg('<div class="big">🏆</div><h2>Všechno hotovo</h2><p>Už není co objevit.</p><div class="row"><button class="btn" data-act="close">Zavřít</button></div>');return}
+  const k=cand[Math.floor(Math.random()*cand.length)];const [a,b]=k.split('+');
+  dlg('<div class="kick">Nápověda</div><div class="big">'+EL[a].i+' + ❔</div><h2>Zkus '+esc(a)+'</h2><p>S jedním z prvků, které už máš, z něj něco vznikne.</p>'+
+    '<div class="row"><button class="btn g" data-act="close">Díky</button><button class="btn" data-act="reveal" data-k="'+esc(k)+'">Prozradit celé</button></div>');
+}
+function reveal(k){const [a,b]=k.split('+');
+  dlg('<div class="kick">Nápověda</div><div class="big">'+EL[a].i+' + '+EL[b].i+'</div><h2>'+esc(a)+' + '+esc(b)+'</h2><p>Výsledek zůstává tajemstvím, smíchej je sám.</p><div class="row"><button class="btn" data-act="close">Jdu na to</button></div>')}
+
+function menu(){
+  const rec=Object.keys(REC).length;
+  dlg('<div class="big">⚗️</div><h2>Alchymie</h2><p>Objeveno '+F.size+' z '+TOTAL+' prvků, '+P.size+' z '+rec+' receptů.</p>'+
+  '<p>Klepni na dva prvky, smíchají se v kotlíku. Vybledlé prvky už nemají žádnou neobjevenou kombinaci. Cílem je kámen mudrců, ale objevit můžeš všechno.</p>'+
+  '<div class="row"><button class="btn g" data-act="close">Zpět</button><button class="btn w" data-act="reset1">Začít znovu</button></div>')}
+function reset1(){dlg('<div class="big">🧹</div><h2>Smazat postup?</h2><p>Všechny objevené prvky a recepty zmizí.</p><div class="row"><button class="btn g" data-act="close">Ne</button><button class="btn w" data-act="reset2">Ano, smazat</button></div>')}
+function reset2(){F=new Set(START);P=new Set();N=new Set();save();slots=[null,null];head();renderSlots();renderList();close();msg('Začínáš znovu se čtyřmi živly')}
+
+// ---------- UDÁLOSTI ----------
+$('list').addEventListener('click',e=>{const t=e.target.closest('.tile');if(t)pick(t.dataset.n)});
+[0,1].forEach(i=>$('s'+i).addEventListener('click',()=>{if(busy)return;slots[i]=null;renderSlots();renderList()}));
+$('q').addEventListener('input',renderList);
+$('sort').addEventListener('change',()=>{try{localStorage.setItem(SK+'.sort',$('sort').value)}catch(e){}renderList()});
+const setTab=t=>{tab=t;$('tabE').setAttribute('aria-selected',t==='e');$('tabR').setAttribute('aria-selected',t==='r');$('sort').style.display=t==='e'?'':'none';renderList()};
+$('tabE').addEventListener('click',()=>setTab('e'));$('tabR').addEventListener('click',()=>setTab('r'));
+$('hintBtn').addEventListener('click',hint);$('menuBtn').addEventListener('click',menu);
+$('ov').addEventListener('click',e=>{if(e.target===$('ov'))return close();const b=e.target.closest('[data-act]');if(!b)return;
+  const a=b.dataset.act;if(a==='close')close();else if(a==='reveal')reveal(b.dataset.k);else if(a==='reset1')reset1();else if(a==='reset2')reset2()});
+
+try{const so=localStorage.getItem(SK+'.sort');if(so)$('sort').value=so}catch(e){}
+head();renderSlots();renderList();
+}
+</script>
+</body>
+</html>

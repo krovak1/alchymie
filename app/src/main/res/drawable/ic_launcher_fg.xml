@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Kotlík s bublinami, 108x108 dp, obsah ve středových 66 dp -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp" android:height="108dp"
+    android:viewportWidth="108" android:viewportHeight="108">
+    <!-- tělo kotlíku -->
+    <path android:fillColor="#4A3B52"
+        android:pathData="M30,52 Q30,80 54,80 Q78,80 78,52 Z" />
+    <!-- lektvar -->
+    <path android:fillColor="#4FD1A5"
+        android:pathData="M28,52 A26,6 0 1,0 80,52 A26,6 0 1,0 28,52 Z" />
+    <!-- okraj -->
+    <path android:fillColor="#00000000" android:strokeColor="#7A6585" android:strokeWidth="3"
+        android:pathData="M28,52 A26,6 0 1,0 80,52 A26,6 0 1,0 28,52 Z" />
+    <!-- nožičky -->
+    <path android:fillColor="#4A3B52" android:pathData="M38,76 L35,84 L41,84 L43,78 Z" />
+    <path android:fillColor="#4A3B52" android:pathData="M70,76 L73,84 L67,84 L65,78 Z" />
+    <!-- bubliny -->
+    <path android:fillColor="#9EFFDC" android:pathData="M46,42 m-4,0 a4,4 0 1,0 8,0 a4,4 0 1,0 -8,0" />
+    <path android:fillColor="#9EFFDC" android:pathData="M58,34 m-5,0 a5,5 0 1,0 10,0 a5,5 0 1,0 -10,0" />
+    <path android:fillColor="#9EFFDC" android:pathData="M64,45 m-3,0 a3,3 0 1,0 6,0 a3,3 0 1,0 -6,0" />
+    <!-- odlesk -->
+    <path android:fillColor="#00000000" android:strokeColor="#33FFFFFF" android:strokeWidth="3"
+        android:strokeLineCap="round" android:pathData="M36,60 Q38,72 48,75" />
+</vector>
