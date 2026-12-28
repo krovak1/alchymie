@@ -4,7 +4,7 @@ rem   build.bat            sestavi dist\Alchymie.apk
 rem   build.bat install    sestavi a nainstaluje do telefonu pres adb (USB ladeni)
 setlocal EnableDelayedExpansion
 cd /d "%~dp0"
-echo Alchymie - lokalni build v4
+echo Alchymie - lokalni build v5
 
 if defined ANDROID_HOME (set "SDK=%ANDROID_HOME%") else if defined ANDROID_SDK_ROOT (set "SDK=%ANDROID_SDK_ROOT%") else (set "SDK=%LOCALAPPDATA%\Android\Sdk")
 set "CMDLINE_ZIP=commandlinetools-win-11076708_latest.zip"

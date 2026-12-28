@@ -1,6 +1,6 @@
 # Alchymie
 
-Verze balíčku: v4 (skripty to vypíšou na prvním řádku).
+Verze balíčku: v5 (skripty to vypíšou na prvním řádku).
 
 Česká hra na kombinování prvků ve stylu staré Alchemy. Začínáš se čtyřmi živly
 (voda, oheň, země, vzduch) a jejich mícháním objevuješ dalších 210 prvků
@@ -62,3 +62,13 @@ Název|ikona|Přísada+Přísada;Jiná+Přísada
 ```
 
 Hru můžeš vyzkoušet i v prohlížeči na PC – stačí otevřít `index.html`.
+
+## Podpisový klíč
+
+APK se podepisuje vlastním release klíčem `keystore/alchymie-release.jks`
+(heslo v `keystore/keystore.properties`). Složka `keystore/` je v `.gitignore`,
+do repozitáře se nikdy nenahraje. `github-build.sh` ji při prvním spuštění
+nahraje do GitHub Secrets (`ALCHYMIE_KEYSTORE_B64`, `ALCHYMIE_KEYSTORE_PASSWORD`).
+
+**Klíč si zálohuj** (pCloud, flashka). Když ho ztratíš, novou verzi aplikace
+už nepůjde nainstalovat přes starou – jen odinstalovat a začít znovu.

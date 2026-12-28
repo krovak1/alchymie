@@ -4,7 +4,7 @@ rem   github-build.bat            nahraje projekt, pocka na build, stahne dist\A
 rem   github-build.bat install    totez + instalace do telefonu pres adb
 setlocal EnableDelayedExpansion
 cd /d "%~dp0"
-echo Alchymie - GitHub build v4
+echo Alchymie - GitHub build v5
 if not defined REPO set "REPO=alchymie"
 
 echo ==^> Kontrola git a gh
@@ -26,6 +26,9 @@ set "NEWGIT=0"
 if not exist .git ( git init -q -b main & set "NEWGIT=1" )
 git config user.name  >nul 2>&1 || git config user.name "%GHU%"
 git config user.email >nul 2>&1 || git config user.email "%GHU%@users.noreply.github.com"
+rem klic nikdy do gitu
+findstr /x /c:"keystore/" .gitignore >nul 2>&1 || echo keystore/>> .gitignore
+git rm -r -q --cached keystore >nul 2>&1
 git add -A
 set "CHANGED=1"
 git commit -q -m "Alchymie %DATE% %TIME%" >nul || ( set "CHANGED=0" & echo     beze zmen, spustim build znovu )
@@ -33,13 +36,36 @@ git commit -q -m "Alchymie %DATE% %TIME%" >nul || ( set "CHANGED=0" & echo     b
 gh repo view "%GHU%/%REPO%" >nul 2>&1
 if errorlevel 1 (
   echo ==^> Zakladam soukromy repozitar %GHU%/%REPO%
-  gh repo create "%REPO%" --private --source=. --remote=origin --push
+  gh repo create "%REPO%" --private --source=. --remote=origin
+  set "NEWGIT=1"
+)
+git remote get-url origin >nul 2>&1 || git remote add origin "https://github.com/%GHU%/%REPO%.git"
+
+echo ==^> Podpisovy klic
+set "HASKEY=0"
+gh secret list -R "%GHU%/%REPO%" 2>nul | findstr /b "ALCHYMIE_KEYSTORE_B64" >nul && set "HASKEY=1"
+if "!HASKEY!"=="1" (
+  echo     klic uz je na GitHubu ulozeny
 ) else (
-  git remote get-url origin >nul 2>&1 || git remote add origin "https://github.com/%GHU%/%REPO%.git"
-  echo ==^> Nahravam do %GHU%/%REPO%
-  if "!NEWGIT!"=="1" ( git push -q -f -u origin HEAD:main ) else ( git push -q -u origin HEAD:main )
+  if not exist keystore\alchymie-release.jks ( echo Chybi slozka keystore s klicem a na GitHubu klic neni. & exit /b 1 )
+  for /f "tokens=1,* delims==" %%a in ('findstr /b "storePassword=" keystore\keystore.properties') do set "KPW=%%b"
+  powershell -NoProfile -Command "[Convert]::ToBase64String([IO.File]::ReadAllBytes('keystore\alchymie-release.jks'))" | gh secret set ALCHYMIE_KEYSTORE_B64 -R "%GHU%/%REPO%"
+  gh secret set ALCHYMIE_KEYSTORE_PASSWORD -R "%GHU%/%REPO%" --body "!KPW!"
+  echo     klic nahran do GitHub Secrets
+)
+
+echo ==^> Nahravam do %GHU%/%REPO%
+set "RB="
+for /f "tokens=1" %%h in ('git ls-remote origin refs/heads/main 2^>nul') do set "RB=%%h"
+if "!NEWGIT!"=="1" (
+  git push -q -f -u origin HEAD:main
+) else (
+  git pull -q --rebase origin main
+  if errorlevel 1 ( git rebase --abort & echo Lokalni a GitHub verze se rozchazeji, vyres rucne. & exit /b 1 )
+  git push -q -u origin HEAD:main
 )
 if errorlevel 1 ( echo Nahrani selhalo & exit /b 1 )
+for /f "delims=" %%h in ('git rev-parse HEAD') do if "%%h"=="!RB!" set "CHANGED=0"
 
 echo ==^> Cekam na spusteni buildu
 for /f "delims=" %%c in ('git rev-parse HEAD') do set "COMMIT=%%c"

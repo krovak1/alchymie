@@ -4,7 +4,7 @@
 #   ./github-build.sh install    totéž + nainstaluje do telefonu přes adb (pokud je adb k dispozici)
 set -euo pipefail
 cd "$(dirname "$0")"
-echo "Alchymie – GitHub build v4"
+echo "Alchymie – GitHub build v5"
 REPO="${REPO:-alchymie}"
 
 need() { command -v "$1" >/dev/null 2>&1; }
@@ -31,19 +31,43 @@ if [ ! -d .git ]; then
 fi
 git config user.name  >/dev/null 2>&1 || git config user.name  "$GHU"
 git config user.email >/dev/null 2>&1 || git config user.email "$GHU@users.noreply.github.com"
+# klíč nikdy do gitu
+grep -qx 'keystore/' .gitignore 2>/dev/null || echo 'keystore/' >> .gitignore
+git rm -r -q --cached keystore >/dev/null 2>&1 || true
 git add -A
 CHANGED=1
 git commit -q -m "Alchymie $(date '+%Y-%m-%d %H:%M')" >/dev/null || { CHANGED=0; echo "    beze změn, spustím build znovu"; }
 
 if ! gh repo view "$GHU/$REPO" >/dev/null 2>&1; then
   echo "==> Zakládám soukromý repozitář $GHU/$REPO"
-  gh repo create "$REPO" --private --source=. --remote=origin --push
-else
-  git remote get-url origin >/dev/null 2>&1 || git remote add origin "https://github.com/$GHU/$REPO.git"
-  echo "==> Nahrávám do $GHU/$REPO"
-  if [ "$NEWGIT" = 1 ]; then git push -q -f -u origin HEAD:main   # nová lokální kopie -> přepíše repo
-  else git push -q -u origin HEAD:main; fi
+  gh repo create "$REPO" --private --source=. --remote=origin
+  NEWGIT=1
 fi
+git remote get-url origin >/dev/null 2>&1 || git remote add origin "https://github.com/$GHU/$REPO.git"
+
+echo "==> Podpisový klíč"
+if gh secret list -R "$GHU/$REPO" 2>/dev/null | grep -q '^ALCHYMIE_KEYSTORE_B64'; then
+  echo "    klíč už je na GitHubu uložený"
+elif [ -f keystore/keystore.properties ] && [ -f keystore/alchymie-release.jks ]; then
+  PW=$(grep '^storePassword=' keystore/keystore.properties | cut -d= -f2-)
+  base64 -w0 keystore/alchymie-release.jks | gh secret set ALCHYMIE_KEYSTORE_B64 -R "$GHU/$REPO"
+  gh secret set ALCHYMIE_KEYSTORE_PASSWORD -R "$GHU/$REPO" --body "$PW"
+  echo "    klíč nahrán do GitHub Secrets"
+else
+  echo "Chybí složka keystore/ s klíčem a na GitHubu klíč není. Bez něj se release nesestaví."
+  exit 1
+fi
+
+echo "==> Nahrávám do $GHU/$REPO"
+REMOTE_BEFORE=$(git ls-remote origin refs/heads/main 2>/dev/null | cut -f1)
+if [ "$NEWGIT" = 1 ]; then
+  git push -q -f -u origin HEAD:main   # nová lokální kopie -> přepíše repo
+else
+  git pull -q --rebase origin main 2>/dev/null || { git rebase --abort 2>/dev/null; echo "Lokální a GitHub verze se rozcházejí, vyřeš ručně (git status)."; exit 1; }
+  git push -q -u origin HEAD:main
+fi
+# nic nového se nenahrálo -> build spustíme ručně
+[ "$(git rev-parse HEAD)" = "$REMOTE_BEFORE" ] && CHANGED=0
 
 echo "==> Čekám na spuštění buildu"
 COMMIT=$(git rev-parse HEAD)

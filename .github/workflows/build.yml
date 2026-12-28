@@ -2,7 +2,6 @@ name: Build APK
 
 on:
   push:
-    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -24,17 +23,38 @@ jobs:
           echo "sdkmanager: $SDKM"
           yes | "$SDKM" --licenses > /dev/null || true
           "$SDKM" "platforms;android-34" "build-tools;34.0.0"
+      - name: Podpisový klíč
+        env:
+          KS_B64: ${{ secrets.ALCHYMIE_KEYSTORE_B64 }}
+          KS_PW: ${{ secrets.ALCHYMIE_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -n "$KS_B64" ] && [ -n "$KS_PW" ]; then
+            echo "$KS_B64" | base64 -d > "$RUNNER_TEMP/release.jks"
+            echo "ALCHYMIE_KEYSTORE_FILE=$RUNNER_TEMP/release.jks" >> "$GITHUB_ENV"
+            echo "ALCHYMIE_KEYSTORE_PASSWORD=$KS_PW" >> "$GITHUB_ENV"
+            echo "Release klíč nastaven."
+          elif [ "${{ github.ref }}" = "refs/heads/main" ]; then
+            echo "::error::Chybí secrets ALCHYMIE_KEYSTORE_B64 / ALCHYMIE_KEYSTORE_PASSWORD. Spusť github-build.sh, ten je nahraje."
+            exit 1
+          else
+            echo "::warning::Release klíč chybí, testovací build se podepíše debug klíčem."
+          fi
       - name: Build
         run: |
           chmod +x gradlew
           ./gradlew --no-daemon assembleRelease
           mkdir -p dist
           cp app/build/outputs/apk/release/app-release.apk dist/Alchymie.apk
+      - name: Kontrola podpisu
+        run: |
+          "$ANDROID_HOME/build-tools/34.0.0/apksigner" verify --print-certs dist/Alchymie.apk | tee cert.txt
+          { echo '```'; grep -E 'DN:|SHA-256' cert.txt; echo '```'; } >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with:
           name: Alchymie-apk
           path: dist/Alchymie.apk
       - name: Release
+        if: github.ref == 'refs/heads/main'
         env:
           GH_TOKEN: ${{ github.token }}
         run: |

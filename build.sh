@@ -4,7 +4,7 @@
 #   ./build.sh install    sestaví a nainstaluje do telefonu přes adb (USB ladění)
 set -euo pipefail
 cd "$(dirname "$0")"
-echo "Alchymie – lokální build v4"
+echo "Alchymie – lokální build v5"
 
 SDK="${ANDROID_HOME:-${ANDROID_SDK_ROOT:-$HOME/Android/Sdk}}"
 CMDLINE_ZIP="commandlinetools-linux-11076708_latest.zip"

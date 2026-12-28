@@ -3,170 +3,371 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-<meta name="theme-color" content="#1b1220">
+<meta name="theme-color" content="#140d1a">
 <title>Alchymie</title>
 <style>
-/* VOICE hravá alchymistická dílna, klidná, bez spěchu
-   IDEA stůl alchymisty: kotlík uprostřed, police s lahvičkami prvků
-   PICTURE bublající kotlík se dvěma miskami, do kterých se prvky vkládají
-   COLOUR švestková tma, měděnka (verdigris) jako akcent, pergamen ve světlém režimu
-   TYPE systémové bezpatkové, tučné nadpisy
-   LAYOUT nahoře kotlík, pod ním vyhledávání a mřížka prvků, vše na jeden palec */
+/* VOICE hravá alchymistická dílna za soumraku, klidná, s kouzlem
+   IDEA stůl alchymisty: kruh se symboly živlů, kotlík, police s barevnými lahvičkami
+   PICTURE bublající kotlík v otáčejícím se alchymistickém kruhu, prvky do něj padají
+   COLOUR noční švestka + měděnka, každá kategorie má vlastní barvu lahvičky; den = pergamen
+   TYPE Cinzel Decorative pro název, Nunito pro vše ostatní; LAYOUT kotlík nahoře, kategorie, mřížka */
+@font-face{font-family:Cinzel;src:url(fonts/cinzel-700.woff2) format("woff2");font-weight:700;font-display:swap}
+@font-face{font-family:Nunito;src:url(fonts/nunito-latin-400.woff2) format("woff2");font-weight:400;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122,U+2212}
+@font-face{font-family:Nunito;src:url(fonts/nunito-latinext-400.woff2) format("woff2");font-weight:400;font-display:swap;unicode-range:U+0100-02AF,U+1E00-1EFF}
+@font-face{font-family:Nunito;src:url(fonts/nunito-latin-700.woff2) format("woff2");font-weight:700;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122,U+2212}
+@font-face{font-family:Nunito;src:url(fonts/nunito-latinext-700.woff2) format("woff2");font-weight:700;font-display:swap;unicode-range:U+0100-02AF,U+1E00-1EFF}
+@font-face{font-family:Nunito;src:url(fonts/nunito-latin-800.woff2) format("woff2");font-weight:800;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122,U+2212}
+@font-face{font-family:Nunito;src:url(fonts/nunito-latinext-800.woff2) format("woff2");font-weight:800;font-display:swap;unicode-range:U+0100-02AF,U+1E00-1EFF}
 :root{color-scheme:light dark;
---bg:light-dark(#f3ead8,#1b1220);--panel:light-dark(#e8dcc3,#261a2d);--tile:light-dark(#fffaf0,#2f2238);
---ink:light-dark(#2a1830,#f1e7d6);--mut:light-dark(#6b5a6e,#a99bab);--acc:light-dark(#127a5c,#4fd1a5);
---acc2:light-dark(#b0452f,#ff8a6b);--line:light-dark(#d4c4a5,#3d2d47);--glow:light-dark(#127a5c33,#4fd1a540)}
+--bg:light-dark(#f4ead6,#140d1a);--bg2:light-dark(#eadcc0,#1d1426);--panel:light-dark(#e6d6b6,#231830);--tile:light-dark(#fffaf0,#2a1e36);
+--ink:light-dark(#2b1830,#f3e9d8);--mut:light-dark(#6e5b6c,#a897ab);--line:light-dark(#d3bf99,#3b2b48);
+--acc:light-dark(#0f7d5e,#4fd1a5);--acc2:light-dark(#b8432c,#ff8a6b);--gold:light-dark(#9a6a12,#e7b95a);--sh:light-dark(#5a3d1e22,#00000066)}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.45 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;overflow-x:clip;user-select:none;-webkit-user-select:none}
-button{font:inherit;color:inherit;cursor:pointer}
+body{margin:0;color:var(--ink);font:16px/1.45 Nunito,system-ui,Roboto,sans-serif;overflow-x:clip;user-select:none;-webkit-user-select:none;
+background:radial-gradient(120% 60% at 50% 0%,var(--bg2),var(--bg) 70%) fixed,var(--bg)}
+button,input{font:inherit;color:inherit}
+button{cursor:pointer}
+svg.ui{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
 </head>
 <body>
 
-<style>
-.top{position:sticky;top:0;z-index:5;background:var(--bg);padding:max(10px,env(safe-area-inset-top)) 14px 8px;display:flex;align-items:center;gap:10px}
-.top h1{font-size:22px;line-height:1.05;margin:0;font-weight:800;letter-spacing:-.01em;flex:1}
-.cnt{font-variant-numeric:tabular-nums;font-weight:700;color:var(--acc);white-space:nowrap}
-.ib{min-width:44px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font-size:15px;font-weight:600;padding:0 12px}
-.ib:focus-visible,.tile:focus-visible,.slot:focus-visible,.tab:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
-.bar{height:6px;margin:0 14px;border-radius:3px;background:var(--panel);overflow:hidden}
-.bar i{display:block;height:100%;background:var(--acc);width:0;transition:width .5s}
-</style>
-<header class="top">
-  <h1>Alchymie</h1>
-  <span class="cnt" id="cnt">4 / 0</span>
-  <button class="ib" id="hintBtn" aria-label="Nápověda">💡</button>
-  <button class="ib" id="menuBtn" aria-label="Menu">☰</button>
-</header>
-<div class="bar"><i id="bar"></i></div>
+<!-- vlastní ikony prvků, které emoji nevystihne -->
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<defs>
+  <radialGradient id="gLava" cx="45%" cy="40%" r="65%"><stop offset="0" stop-color="#fff3a0"/><stop offset=".45" stop-color="#ff9a1f"/><stop offset="1" stop-color="#c8301a"/></radialGradient>
+  <linearGradient id="gSteel" x1="0" x2="1"><stop offset="0" stop-color="#eef3f8"/><stop offset=".5" stop-color="#aab6c3"/><stop offset="1" stop-color="#6f7c8a"/></linearGradient>
+  <linearGradient id="gCarp" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#a86c1e"/><stop offset=".6" stop-color="#d9a042"/><stop offset="1" stop-color="#f1d48a"/></linearGradient>
+  <linearGradient id="gField" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#9ad66d"/><stop offset="1" stop-color="#4f9a35"/></linearGradient>
+  <clipPath id="cMum"><circle cx="32" cy="31" r="21"/></clipPath>
+
+  <symbol id="ic-lava" viewBox="0 0 64 64">
+    <ellipse cx="32" cy="50" rx="28" ry="9" fill="#000" opacity=".15"/>
+    <path d="M5 44c2-7 10-11 27-11s25 4 27 11c-1 6-12 10-27 10S6 50 5 44z" fill="#3b2a2c"/>
+    <path d="M10 44c2-5 9-7 22-7s20 2 22 7c-2 4-10 6-22 6s-20-2-22-6z" fill="url(#gLava)"/>
+    <circle cx="24" cy="43" r="3" fill="#ffe27a"/><circle cx="39" cy="45" r="2" fill="#ffe27a"/><circle cx="33" cy="41" r="1.6" fill="#fff6c0"/>
+    <path d="M28 33c-3-6 1-11 5-15-1 5 4 7 2 13-1 3-5 4-7 2z" fill="#ff8a1f"/><path d="M30 32c-1-3 1-6 3-8 0 3 2 4 1 7-1 2-3 2-4 1z" fill="#ffd34d"/>
+    <path d="M8 46l5-3 4 3-4 3zM50 47l5-4 4 4-5 2z" fill="#54403f"/>
+  </symbol>
+  <symbol id="ic-blato" viewBox="0 0 64 64">
+    <ellipse cx="32" cy="52" rx="26" ry="5" fill="#000" opacity=".15"/>
+    <path d="M7 42c0-7 8-10 15-9 3-6 14-7 19-1 8-2 15 3 14 10 3 6-4 11-13 10-6 4-18 4-24 0-7 1-12-4-11-10z" fill="#6e4a2e"/>
+    <path d="M14 40c1-4 6-5 10-4 3-4 10-4 13 0 5-1 10 1 10 5-6 3-26 3-33-1z" fill="#8d6240"/>
+    <ellipse cx="22" cy="46" rx="4" ry="2" fill="#4f3420"/><ellipse cx="42" cy="47" rx="5" ry="2" fill="#4f3420"/>
+    <circle cx="35" cy="41" r="3" fill="none" stroke="#b0835c" stroke-width="1.6"/><circle cx="18" cy="38" r="1.6" fill="#b0835c"/>
+  </symbol>
+  <symbol id="ic-pisek" viewBox="0 0 64 64">
+    <ellipse cx="32" cy="52" rx="28" ry="5" fill="#000" opacity=".15"/>
+    <path d="M5 51C13 34 22 20 32 19c10 1 19 15 27 32z" fill="#f3cd6f"/>
+    <path d="M32 19c10 1 19 15 27 32H36c1-10-1-22-4-32z" fill="#d9a948"/>
+    <g fill="#b98632"><circle cx="20" cy="42" r="1.3"/><circle cx="27" cy="34" r="1.2"/><circle cx="25" cy="46" r="1.3"/><circle cx="41" cy="40" r="1.2"/><circle cx="47" cy="46" r="1.3"/><circle cx="36" cy="30" r="1.1"/></g>
+    <path d="M18 38c4-6 8-11 12-14" stroke="#fff0bf" stroke-width="2.4" fill="none" stroke-linecap="round" opacity=".8"/>
+  </symbol>
+  <symbol id="ic-hlina" viewBox="0 0 64 64">
+    <ellipse cx="32" cy="54" rx="22" ry="4" fill="#000" opacity=".18"/>
+    <path d="M11 43c-2-14 8-24 21-24 14 0 23 10 21 24-2 8-11 11-21 11S12 51 11 43z" fill="#b4623b"/>
+    <path d="M40 21c8 3 14 11 13 22-2 8-11 11-21 11 10-4 13-17 8-33z" fill="#93492a"/>
+    <path d="M19 30c4-6 12-8 20-6" stroke="#da8a5e" stroke-width="4" fill="none" stroke-linecap="round"/>
+    <path d="M20 40c6 3 14 3 20 0M23 47c5 2 11 2 16 0" stroke="#7f3d22" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="ic-prach" viewBox="0 0 64 64">
+    <g fill="#cdbda3"><circle cx="21" cy="38" r="10"/><circle cx="33" cy="31" r="12"/><circle cx="45" cy="39" r="9"/><circle cx="31" cy="43" r="10"/></g>
+    <g fill="#e6dac6"><circle cx="30" cy="27" r="6"/><circle cx="19" cy="35" r="4"/></g>
+    <g fill="#8c7a60"><circle cx="12" cy="24" r="1.6"/><circle cx="52" cy="26" r="1.4"/><circle cx="56" cy="44" r="1.2"/><circle cx="9" cy="48" r="1.3"/><circle cx="44" cy="17" r="1.1"/></g>
+  </symbol>
+  <symbol id="ic-rez" viewBox="0 0 64 64">
+    <rect x="10" y="12" width="44" height="40" rx="7" fill="#8e98a3"/><rect x="10" y="12" width="44" height="9" rx="4" fill="#b6bfc9"/>
+    <path d="M14 30c5-3 10 2 9 7s-8 6-10 2zM34 38c6-4 14 0 13 6s-9 6-12 3zM40 18c4-1 7 2 5 5s-7 2-6-1z" fill="#c4622a"/>
+    <path d="M17 33c2-1 4 1 3 3M38 41c3-1 5 1 4 3" stroke="#e8964a" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <g fill="#5e6873"><circle cx="17" cy="19" r="2.4"/><circle cx="47" cy="45" r="2.4"/><circle cx="17" cy="45" r="2.4"/></g><circle cx="47" cy="19" r="2.6" fill="#a9542a"/>
+  </symbol>
+  <symbol id="ic-uhli" viewBox="0 0 64 64">
+    <ellipse cx="32" cy="54" rx="26" ry="4" fill="#000" opacity=".2"/>
+    <path d="M7 48l7-17 15-4 8 12-7 14H12z" fill="#2a2a30"/><path d="M14 31l15-4-3 12z" fill="#47474f"/><path d="M26 39l11 0-7 14z" fill="#1c1c21"/>
+    <path d="M32 54l5-16 13-7 9 12-6 12z" fill="#202026"/><path d="M37 38l13-7-1 12z" fill="#3d3d46"/>
+    <path d="M17 33l6-2M40 37l5-3" stroke="#9aa0b0" stroke-width="1.6" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="ic-ocel" viewBox="0 0 64 64">
+    <path d="M18 14h34l-4 6H14zM14 20h34v6H36v14h12v6H14v-6h12V26H14z" fill="url(#gSteel)"/>
+    <path d="M48 20l4-6v6l-4 6zM48 40l4-4v6l-4 4zM36 26l4-4v14l-4 4z" fill="#5d6a77"/>
+    <path d="M14 46h34l4-4v4l-4 6H14z" fill="#7d8996"/>
+    <path d="M17 22.5h24M17 42.5h24" stroke="#fff" stroke-width="1.6" opacity=".7" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="ic-pole" viewBox="0 0 64 64">
+    <circle cx="48" cy="16" r="6" fill="#ffcf4a"/>
+    <path d="M4 30c10-5 20-6 28-4s18 0 28-4v32H4z" fill="url(#gField)"/>
+    <path d="M4 54L26 28M15 54L29 28M27 54L32 28M38 54L35 28M50 54L38 28M60 50L41 27" stroke="#8b5a32" stroke-width="2.4" stroke-linecap="round" opacity=".55"/>
+    <path d="M4 56h56" stroke="#3f7d2a" stroke-width="4" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="ic-pyramida" viewBox="0 0 64 64">
+    <ellipse cx="32" cy="52" rx="29" ry="5" fill="#f0d79a"/>
+    <path d="M32 9l26 42H6z" fill="#ecbd5e"/><path d="M32 9l26 42H36z" fill="#c7913d"/>
+    <path d="M20 30h17M14 40h22M26 20h9" stroke="#b9822f" stroke-width="1.6"/><path d="M38 30l3 0M40 40l7 0" stroke="#a77128" stroke-width="1.6"/>
+  </symbol>
+  <symbol id="ic-mumie" viewBox="0 0 64 64">
+    <circle cx="32" cy="31" r="21" fill="#eee4cb"/>
+    <g clip-path="url(#cMum)" stroke="#c9b993" stroke-width="2.6" fill="none">
+      <path d="M8 18l50 8M6 40l52-10M8 47l48 6M12 12l40 2"/>
+    </g>
+    <path d="M13 27c6-2 32-2 38 0l-1 9c-6 2-30 2-36 0z" fill="#2b2230"/>
+    <circle cx="24" cy="31" r="3.6" fill="#ffe36e"/><circle cx="40" cy="31" r="3.6" fill="#ffe36e"/><circle cx="24" cy="31" r="1.5" fill="#2b2230"/><circle cx="40" cy="31" r="1.5" fill="#2b2230"/>
+    <path d="M44 50c4 4 6 6 10 6" stroke="#eee4cb" stroke-width="3" fill="none" stroke-linecap="round"/>
+  </symbol>
+  <symbol id="ic-vuz" viewBox="0 0 64 64">
+    <path d="M2 34h12" stroke="#7a4b26" stroke-width="3" stroke-linecap="round"/>
+    <path d="M12 22h44l-4 18H16z" fill="#b5743d"/><path d="M14 29h40M15 35h38" stroke="#8d5428" stroke-width="2"/>
+    <path d="M12 22h44" stroke="#d99a5c" stroke-width="3" stroke-linecap="round"/>
+    <g fill="none" stroke="#4e3119" stroke-width="3.4"><circle cx="22" cy="46" r="8"/><circle cx="46" cy="46" r="8"/></g>
+    <g stroke="#4e3119" stroke-width="2"><path d="M22 38v16M14 46h16M46 38v16M38 46h16"/></g>
+    <circle cx="22" cy="46" r="2.4" fill="#e0b070"/><circle cx="46" cy="46" r="2.4" fill="#e0b070"/>
+  </symbol>
+  <symbol id="ic-zemetreseni" viewBox="0 0 64 64">
+    <path d="M6 30h52v20a4 4 0 0 1-4 4H10a4 4 0 0 1-4-4z" fill="#98683f"/><path d="M6 30h52v6H6z" fill="#69b84a"/>
+    <path d="M30 30l4 7-5 5 6 6-3 6" stroke="#2c1a10" stroke-width="3" fill="none" stroke-linejoin="round" stroke-linecap="round"/>
+    <path d="M10 20c2-3 2-6 0-9M17 22c2-3 2-6 0-9M54 20c-2-3-2-6 0-9M47 22c-2-3-2-6 0-9" stroke="#ff9f3a" stroke-width="2.6" fill="none" stroke-linecap="round"/>
+    <path d="M22 26l-3-3 4-2zM42 26l3-3-4-2z" fill="#7a5233"/>
+  </symbol>
+  <symbol id="ic-mouka" viewBox="0 0 64 64">
+    <ellipse cx="32" cy="56" rx="20" ry="3.5" fill="#000" opacity=".15"/>
+    <path d="M18 18c4 2 24 2 28 0l-2 6c6 6 9 16 7 26-2 5-10 6-19 6s-17-1-19-6c-2-10 1-20 7-26z" fill="#efe4cc"/>
+    <path d="M44 24c6 6 9 16 7 26-2 5-10 6-19 6 9-3 14-16 12-32z" fill="#d8c9a8"/>
+    <path d="M20 22c6 2 18 2 24 0" stroke="#a8854f" stroke-width="2.4" fill="none" stroke-linecap="round"/>
+    <path d="M32 50V32" stroke="#c8932e" stroke-width="2" stroke-linecap="round"/>
+    <g fill="#d8a43a"><ellipse cx="29" cy="36" rx="2.2" ry="3.4" transform="rotate(-30 29 36)"/><ellipse cx="35" cy="36" rx="2.2" ry="3.4" transform="rotate(30 35 36)"/><ellipse cx="29" cy="42" rx="2.2" ry="3.4" transform="rotate(-30 29 42)"/><ellipse cx="35" cy="42" rx="2.2" ry="3.4" transform="rotate(30 35 42)"/><ellipse cx="32" cy="31" rx="2" ry="3.2"/></g>
+    <g fill="#fff"><circle cx="26" cy="13" r="3"/><circle cx="32" cy="11" r="3.6"/><circle cx="38" cy="13" r="2.8"/></g>
+  </symbol>
+  <symbol id="ic-svickova" viewBox="0 0 64 64">
+    <ellipse cx="32" cy="38" rx="29" ry="18" fill="#e3e2ea"/><ellipse cx="32" cy="37" rx="23" ry="13" fill="#f8f6f0"/>
+    <path d="M14 38c2-8 12-11 20-10 9 0 16 4 16 10s-8 9-18 9-19-3-18-9z" fill="#e3913a"/>
+    <path d="M18 37c3-3 9-4 14-3" stroke="#f3b766" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <g fill="#f6eedb" stroke="#d9cba8" stroke-width="1"><ellipse cx="22" cy="31" rx="6" ry="4"/><ellipse cx="31" cy="29" rx="6" ry="4"/><ellipse cx="40" cy="31" rx="6" ry="4"/></g>
+    <g fill="#d2c09a"><circle cx="21" cy="30" r=".9"/><circle cx="31" cy="28" r=".9"/><circle cx="41" cy="30" r=".9"/><circle cx="33" cy="30" r=".8"/></g>
+    <path d="M37 40c2-2 5-2 6 0-1 2-5 2-6 0z" fill="#fff"/><circle cx="42" cy="38" r="2.4" fill="#c2263a"/><circle cx="45" cy="40" r="2" fill="#a51d30"/>
+    <circle cx="28" cy="41" r="3.2" fill="#ffe680" stroke="#e8c13a" stroke-width="1"/>
+  </symbol>
+  <symbol id="ic-kapr" viewBox="0 0 64 64">
+    <path d="M50 32l12-12v24z" fill="#a86c1e"/>
+    <path d="M6 32c6-12 22-16 34-13 6 2 10 7 12 13-2 6-6 11-12 13-12 3-28-1-34-13z" fill="url(#gCarp)"/>
+    <path d="M24 18c4-5 10-6 14-4l-2 6z" fill="#a86c1e"/><path d="M26 44l6 6 3-6z" fill="#a86c1e"/>
+    <g fill="none" stroke="#8a5716" stroke-width="1.4" opacity=".8"><path d="M24 28c2 2 2 6 0 8M30 26c2 3 2 9 0 12M36 26c2 3 2 9 0 12M42 27c2 3 2 7 0 10"/></g>
+    <circle cx="14" cy="29" r="2.6" fill="#fff"/><circle cx="13.6" cy="29" r="1.4" fill="#1d1d1d"/>
+    <path d="M7 34c-2 2-3 4-2 6M9 35c0 2 0 4 1 5" stroke="#7a4b14" stroke-width="1.4" fill="none" stroke-linecap="round"/>
+  </symbol>
+</defs>
+</svg>
 
 <style>
-.lab{position:relative;margin:10px 14px 0;border-radius:22px;background:var(--panel);overflow:hidden;min-height:210px;display:grid;place-items:center}
-.lab svg.pot{position:absolute;inset:auto 0 0 0;width:100%;height:150px}
-.mix{position:relative;display:flex;align-items:center;gap:10px;padding:42px 10px 74px}
-.slot{width:92px;height:92px;border-radius:20px;border:2px dashed var(--line);background:var(--tile);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;padding:4px;transition:transform .15s,border-color .15s}
-.slot.f{border-style:solid;border-color:var(--acc);box-shadow:0 0 0 6px var(--glow)}
-.slot .e{font-size:38px;line-height:1}
-.slot .n{font-size:12px;font-weight:600;text-align:center;line-height:1.1;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.slot .ph{font-size:12px;color:var(--mut);text-align:center}
-.plus{font-size:26px;font-weight:800;color:var(--mut)}
-.shake{animation:sh .4s}
-@keyframes sh{20%,60%{transform:translateX(-6px)}40%,80%{transform:translateX(6px)}}
-.msg{position:absolute;left:0;right:0;top:12px;text-align:center;font-size:14px;font-weight:600;color:var(--mut);padding:0 12px;min-height:20px}
-.bub{animation:bub 2.6s infinite ease-in;transform-origin:center}
-@keyframes bub{0%{transform:translateY(0);opacity:0}20%{opacity:.9}100%{transform:translateY(-40px);opacity:0}}
+.top{position:sticky;top:0;z-index:5;padding:max(10px,env(safe-area-inset-top)) 14px 8px;display:flex;align-items:center;gap:10px;
+background:color-mix(in srgb,var(--bg2) 92%,transparent);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px);box-shadow:0 1px 0 var(--line)}
+.brand{flex:1;display:flex;align-items:center;gap:10px}
+.brand h1{font:700 26px/1.05 Cinzel,Georgia,serif;margin:0;letter-spacing:.02em;color:var(--gold)}
+.ring{position:relative;width:46px;height:46px;flex:none}
+.ring svg{width:46px;height:46px;transform:rotate(-90deg)}
+.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:12px;font-weight:800;font-variant-numeric:tabular-nums}
+.cnt{font-size:13px;color:var(--mut);line-height:1.15}
+.cnt b{display:block;color:var(--ink);font-size:16px;font-variant-numeric:tabular-nums}
+.ib{width:46px;height:46px;border-radius:14px;border:1px solid var(--line);background:var(--panel);display:grid;place-items:center;padding:0}
 </style>
-<section class="lab" aria-label="Kotlík">
-  <svg class="pot" viewBox="0 0 400 150" preserveAspectRatio="xMidYMax meet" aria-hidden="true">
-    <defs>
-      <radialGradient id="liq" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#7dffd0"/><stop offset="1" stop-color="#1f9b74"/></radialGradient>
-      <linearGradient id="iron" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#4a3b52"/><stop offset="1" stop-color="#1a1220"/></linearGradient>
-    </defs>
-    <ellipse cx="200" cy="146" rx="150" ry="8" fill="#000" opacity=".18"/>
-    <path d="M70 70 Q70 145 200 145 Q330 145 330 70 Z" fill="url(#iron)"/>
-    <ellipse cx="200" cy="70" rx="132" ry="18" fill="url(#liq)"/>
-    <ellipse cx="200" cy="70" rx="132" ry="18" fill="none" stroke="#5e4c68" stroke-width="8"/>
-    <path d="M90 100 Q100 132 150 140" stroke="#ffffff22" stroke-width="5" fill="none" stroke-linecap="round"/>
-    <g fill="#9effdc">
-      <circle class="bub" cx="150" cy="66" r="5" style="animation-delay:0s"/>
-      <circle class="bub" cx="235" cy="68" r="7" style="animation-delay:.9s"/>
-      <circle class="bub" cx="275" cy="64" r="4" style="animation-delay:1.7s"/>
-      <circle class="bub" cx="190" cy="70" r="3" style="animation-delay:2.2s"/>
+<header class="top">
+  <div class="brand">
+    <div class="ring" aria-hidden="true">
+      <svg viewBox="0 0 46 46"><circle cx="23" cy="23" r="19" fill="none" stroke="var(--line)" stroke-width="5"/>
+      <circle id="ringFg" cx="23" cy="23" r="19" fill="none" stroke="var(--acc)" stroke-width="5" stroke-linecap="round" stroke-dasharray="0 200"/></svg>
+      <b id="pct">2%</b>
+    </div>
+    <div><h1>Alchymie</h1><div class="cnt" id="cnt">4 z 214 prvků</div></div>
+  </div>
+  <button class="ib" id="hintBtn" aria-label="Nápověda"><svg class="ui" viewBox="0 0 24 24"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.8.8 1 1.6 1 2.5h6c0-.9.2-1.7 1-2.5A6 6 0 0 0 12 3z"/></svg></button>
+  <button class="ib" id="menuBtn" aria-label="Menu"><svg class="ui" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h16"/></svg></button>
+</header>
+
+<style>
+.lab{--liq:#4fd1a5;position:relative;height:282px;margin:4px 12px 0;border-radius:28px;overflow:hidden;
+background:radial-gradient(70% 60% at 50% 78%,color-mix(in srgb,var(--liq) 28%,transparent),transparent 70%),var(--panel);
+box-shadow:inset 0 0 0 1px var(--line),0 10px 30px var(--sh)}
+.circle{position:absolute;left:50%;top:44%;width:300px;height:300px;margin:-150px 0 0 -150px;color:var(--gold);opacity:.32;animation:spin 140s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.pot{position:absolute;left:50%;bottom:-2px;width:250px;height:132px;margin-left:-125px}
+.bub{animation:bub 2.8s infinite ease-in;transform-box:fill-box}
+@keyframes bub{0%{transform:translateY(0);opacity:0}20%{opacity:.9}100%{transform:translateY(-46px);opacity:0}}
+.slot{position:absolute;top:58px;width:98px;height:98px;border-radius:24px;border:2px dashed var(--line);background:color-mix(in srgb,var(--tile) 85%,transparent);
+display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:4px;transition:transform .45s cubic-bezier(.5,0,.8,.4),opacity .45s,border-color .2s;backdrop-filter:blur(2px)}
+#s0{left:calc(50% - 132px)}#s1{right:calc(50% - 132px)}
+.slot.f{border-style:solid;border-color:var(--c,var(--acc));box-shadow:0 0 0 6px color-mix(in srgb,var(--c,var(--acc)) 22%,transparent),0 8px 18px var(--sh)}
+.slot .ph{font-size:13px;color:var(--mut);text-align:center;line-height:1.2}
+.slot .n{font-size:13px;font-weight:700;text-align:center;line-height:1.1;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.slot.pourL{transform:translate(84px,92px) scale(.12) rotate(40deg);opacity:0}
+.slot.pourR{transform:translate(-84px,92px) scale(.12) rotate(-40deg);opacity:0}
+.slot.nt{transition:none}
+.plus{position:absolute;top:92px;left:50%;width:30px;margin-left:-15px;text-align:center;font-size:30px;font-weight:800;color:var(--gold);opacity:.8}
+.msg{position:absolute;left:0;right:0;top:14px;text-align:center;font-size:14px;font-weight:700;color:var(--mut);padding:0 14px;min-height:20px}
+.splash{position:absolute;left:50%;bottom:96px;width:150px;height:44px;margin-left:-75px;border-radius:50%;border:3px solid var(--liq);opacity:0;pointer-events:none}
+.splash.go{animation:spl .7s ease-out}
+@keyframes spl{0%{transform:scale(.3);opacity:.9}100%{transform:scale(1.4);opacity:0}}
+.smoke{position:absolute;left:50%;bottom:100px;width:90px;height:90px;margin-left:-45px;border-radius:50%;background:radial-gradient(circle,#9a8fa3aa,transparent 70%);opacity:0;pointer-events:none}
+.smoke.go{animation:smk 1s ease-out}
+@keyframes smk{0%{transform:translateY(0) scale(.5);opacity:.9}100%{transform:translateY(-90px) scale(1.8);opacity:0}}
+.rise{position:absolute;left:50%;bottom:92px;width:84px;height:84px;margin-left:-42px;display:grid;place-items:center;opacity:0;pointer-events:none}
+.rise.go{animation:rise .9s cubic-bezier(.2,.9,.3,1.2) forwards}
+@keyframes rise{0%{transform:translateY(30px) scale(.2);opacity:0}60%{opacity:1}100%{transform:translateY(-58px) scale(1.15);opacity:1}}
+.rise::before{content:"";position:absolute;inset:-14px;border-radius:50%;background:radial-gradient(circle,color-mix(in srgb,var(--liq) 70%,transparent),transparent 70%)}
+.shake{animation:sh .45s}
+@keyframes sh{20%,60%{transform:translateX(-7px)}40%,80%{transform:translateX(7px)}}
+/* ikony */
+.e{font-size:36px;line-height:1;filter:drop-shadow(0 2px 2px var(--sh))}
+svg.ic{width:42px;height:42px;filter:drop-shadow(0 2px 2px var(--sh))}
+.rise .e{font-size:56px}.rise svg.ic{width:64px;height:64px}
+</style>
+<section class="lab" id="lab" aria-label="Kotlík">
+  <svg class="circle" viewBox="0 0 300 300" aria-hidden="true" fill="none" stroke="currentColor">
+    <circle cx="150" cy="150" r="146" stroke-width="2"/><circle cx="150" cy="150" r="132" stroke-width="1" stroke-dasharray="3 7"/>
+    <circle cx="150" cy="150" r="96" stroke-width="2"/>
+    <path d="M150 18L264 216H36z" stroke-width="1.6"/><path d="M150 282L36 84h228z" stroke-width="1.6"/>
+    <g stroke-width="2.2" stroke-linejoin="round">
+      <path d="M150 4l9 16h-18z"/><path d="M150 296l9-16h-18z"/>
+      <path d="M4 150l16 9v-18z" transform="rotate(0)"/><path d="M296 150l-16 9v-18z"/>
+    </g>
+    <g stroke-width="2"><path d="M140 10h20M37 92l8 14M255 92l-8 14"/></g>
+    <g font-family="serif" font-size="14" fill="currentColor" stroke="none" text-anchor="middle">
+      <text x="150" y="70">☿</text><text x="236" y="156">♁</text><text x="150" y="246">☉</text><text x="64" y="156">☽</text>
     </g>
   </svg>
-  <div class="mix">
-    <button class="slot" id="s0" aria-label="První prvek"><span class="ph">Vyber<br>prvek</span></button>
-    <span class="plus">+</span>
-    <button class="slot" id="s1" aria-label="Druhý prvek"><span class="ph">Vyber<br>prvek</span></button>
-  </div>
+  <svg class="pot" viewBox="0 0 250 132" aria-hidden="true">
+    <defs>
+      <radialGradient id="liq" cx="50%" cy="35%" r="65%"><stop offset="0" style="stop-color:color-mix(in srgb,var(--liq) 40%,#fff)"/><stop offset="1" style="stop-color:var(--liq)"/></radialGradient>
+      <linearGradient id="iron" x1="0" x2="1"><stop offset="0" stop-color="#2a1f33"/><stop offset=".35" stop-color="#5a4766"/><stop offset="1" stop-color="#1a1220"/></linearGradient>
+    </defs>
+    <ellipse cx="125" cy="128" rx="98" ry="6" fill="#000" opacity=".25"/>
+    <path d="M58 120l-8 10h14zM192 120l8 10h-14z" fill="#2a1f33"/>
+    <path d="M30 46Q30 126 125 126Q220 126 220 46Z" fill="url(#iron)"/>
+    <path d="M46 70Q52 112 104 120" stroke="#ffffff2a" stroke-width="6" fill="none" stroke-linecap="round"/>
+    <ellipse cx="125" cy="46" rx="95" ry="17" fill="url(#liq)"/>
+    <ellipse cx="125" cy="46" rx="95" ry="17" fill="none" stroke="#6a5577" stroke-width="9"/>
+    <ellipse cx="125" cy="43" rx="95" ry="15" fill="none" stroke="#8c7699" stroke-width="2" opacity=".6"/>
+    <g style="fill:color-mix(in srgb,var(--liq) 50%,#fff)">
+      <circle class="bub" cx="88" cy="44" r="5" style="animation-delay:0s"/><circle class="bub" cx="140" cy="46" r="7" style="animation-delay:1s"/>
+      <circle class="bub" cx="170" cy="42" r="4" style="animation-delay:1.8s"/><circle class="bub" cx="112" cy="48" r="3" style="animation-delay:2.3s"/>
+    </g>
+  </svg>
   <div class="msg" id="msg" aria-live="polite">Klepni na dva prvky a smíchej je</div>
+  <button class="slot" id="s0" aria-label="První prvek"><span class="ph">Vyber<br>prvek</span></button>
+  <div class="plus" aria-hidden="true">+</div>
+  <button class="slot" id="s1" aria-label="Druhý prvek"><span class="ph">Vyber<br>prvek</span></button>
+  <div class="splash" id="splash"></div><div class="smoke" id="smoke"></div><div class="rise" id="rise"></div>
 </section>
 
 <style>
-.tools{display:flex;gap:8px;padding:12px 14px 6px;align-items:center;flex-wrap:wrap}
-.tabs{display:flex;background:var(--panel);border-radius:12px;padding:3px}
-.tab{border:0;background:none;height:38px;padding:0 14px;border-radius:9px;font-weight:600;font-size:15px;color:var(--mut)}
-.tab[aria-selected=true]{background:var(--tile);color:var(--ink);box-shadow:0 1px 3px #0002}
-.srch{flex:1 1 140px;height:44px;border-radius:12px;border:1px solid var(--line);background:var(--tile);color:var(--ink);font-size:16px;padding:0 12px}
+.cats{display:flex;gap:8px;overflow-x:auto;padding:12px 12px 4px;scrollbar-width:none;scroll-snap-type:x proximity}
+.cats::-webkit-scrollbar{display:none}
+.chip{flex:none;height:40px;border-radius:20px;border:1px solid var(--line);background:var(--tile);padding:0 14px 0 10px;display:flex;align-items:center;gap:7px;font-size:14px;font-weight:700;scroll-snap-align:start;white-space:nowrap}
+.chip i{width:12px;height:12px;border-radius:50%;background:var(--c)}
+.chip small{font-weight:700;color:var(--mut);font-size:12px;font-variant-numeric:tabular-nums}
+.chip[aria-pressed=true]{background:color-mix(in srgb,var(--c) 22%,var(--tile));border-color:var(--c)}
+.tools{display:flex;gap:8px;padding:8px 12px 6px;align-items:center}
+.seg{display:flex;background:var(--panel);border-radius:14px;padding:3px;flex:none}
+.seg button{border:0;background:none;height:38px;padding:0 13px;border-radius:11px;font-weight:700;font-size:14px;color:var(--mut)}
+.seg button[aria-pressed=true]{background:var(--tile);color:var(--ink);box-shadow:0 1px 4px var(--sh)}
+.srch{flex:1;height:44px;border-radius:14px;border:1px solid var(--line);background:var(--tile);color:var(--ink);font-size:16px;padding:0 12px}
 .srch:focus{outline:2px solid var(--acc)}
-.sort{height:44px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--ink);font-size:14px;padding:0 8px}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(84px,1fr));gap:8px;padding:6px 14px calc(24px + env(safe-area-inset-bottom))}
-.tile{position:relative;border:1px solid var(--line);background:var(--tile);border-radius:16px;height:86px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:4px;transition:transform .12s}
-.tile:active{transform:scale(.94)}
-.tile .e{font-size:32px;line-height:1}
-.tile .n{font-size:12px;font-weight:600;line-height:1.1;text-align:center;max-width:100%;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
-.tile.done{opacity:.45}
-.tile.new::after{content:"";position:absolute;top:7px;right:7px;width:8px;height:8px;border-radius:50%;background:var(--acc2)}
-.tile.sel{border-color:var(--acc);box-shadow:0 0 0 3px var(--glow)}
-.empty{grid-column:1/-1;text-align:center;color:var(--mut);padding:30px 10px}
-.rl{padding:6px 14px 30px;display:flex;flex-direction:column;gap:6px}
-.rc{display:flex;align-items:center;gap:8px;background:var(--tile);border:1px solid var(--line);border-radius:14px;padding:10px 12px;font-size:15px}
-.rc b{font-weight:700}.rc .eq{color:var(--mut)}
-.rc .r{margin-left:auto;font-weight:700;color:var(--acc);text-align:right}
+.sortb{flex:none;height:44px;border-radius:14px;border:1px solid var(--line);background:var(--panel);font-size:13px;font-weight:800;padding:0 10px}
 </style>
+<nav class="cats" id="cats" aria-label="Kategorie"></nav>
 <div class="tools">
-  <div class="tabs" role="tablist">
-    <button class="tab" role="tab" id="tabE" aria-selected="true">Prvky</button>
-    <button class="tab" role="tab" id="tabR" aria-selected="false">Recepty</button>
-  </div>
-  <input class="srch" id="q" type="search" placeholder="Hledat…" autocomplete="off">
-  <select class="sort" id="sort" aria-label="Řazení">
-    <option value="d">Podle objevení</option>
-    <option value="a">Abecedně</option>
-  </select>
+  <div class="seg" role="group" aria-label="Zobrazení"><button id="tabE" aria-pressed="true">Prvky</button><button id="tabR" aria-pressed="false">Recepty</button></div>
+  <input class="srch" id="q" type="search" placeholder="Hledat…" autocomplete="off" enterkeyhint="search">
+  <button class="sortb" id="sort" aria-label="Řazení">Nové</button>
 </div>
+
+<style>
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(82px,1fr));gap:9px;padding:6px 12px calc(28px + env(safe-area-inset-bottom))}
+.tile{position:relative;border:1px solid color-mix(in srgb,var(--c) 45%,var(--line));border-radius:18px;height:92px;
+background:linear-gradient(170deg,color-mix(in srgb,var(--c) 26%,var(--tile)),var(--tile) 75%);
+display:flex;flex-direction:column;align-items:center;justify-content:center;gap:5px;padding:5px 4px;transition:transform .12s;box-shadow:0 3px 8px var(--sh)}
+.tile:active{transform:scale(.93)}
+.tile .e{font-size:34px}.tile svg.ic{width:40px;height:40px}
+.tile .n{font-size:12.5px;font-weight:700;line-height:1.1;text-align:center;max-width:100%;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.tile.done{filter:saturate(.6);opacity:.62;box-shadow:none}
+.tile.new::after{content:"";position:absolute;top:8px;right:8px;width:9px;height:9px;border-radius:50%;background:var(--acc2);box-shadow:0 0 0 3px color-mix(in srgb,var(--acc2) 30%,transparent)}
+.tile.fin::before{content:"";position:absolute;top:8px;left:8px;width:7px;height:7px;transform:rotate(45deg);background:var(--gold)}
+.tile.sel{border-color:var(--c);box-shadow:0 0 0 3px color-mix(in srgb,var(--c) 40%,transparent)}
+.empty{grid-column:1/-1;text-align:center;color:var(--mut);padding:30px 10px}
+.legend{grid-column:1/-1;display:flex;gap:14px;flex-wrap:wrap;font-size:12px;color:var(--mut);padding:4px 2px 0}
+.legend span{display:flex;align-items:center;gap:6px}
+.legend .d1{width:8px;height:8px;border-radius:50%;background:var(--acc2)}.legend .d2{width:7px;height:7px;transform:rotate(45deg);background:var(--gold)}
+.rl{padding:6px 12px 30px;display:flex;flex-direction:column;gap:7px}
+.rc{display:grid;grid-template-columns:1fr auto 1fr auto 1.2fr;align-items:center;gap:6px;background:var(--tile);border:1px solid var(--line);border-radius:16px;padding:8px 10px;font-size:13px;font-weight:700}
+.rc .p{display:flex;align-items:center;gap:5px;min-width:0}.rc .p span:last-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rc .e{font-size:24px}.rc svg.ic{width:28px;height:28px;flex:none}
+.rc .op{color:var(--mut)}.rc .r{color:var(--acc)}
+</style>
 <main id="list"></main>
 
 <style>
-.ov{position:fixed;inset:0;z-index:20;background:#0009;display:none;align-items:center;justify-content:center;padding:20px}
+.ov{position:fixed;inset:0;z-index:20;background:#0009;display:none;align-items:center;justify-content:center;padding:18px}
 .ov.on{display:flex}
-.dlg{background:var(--bg);color:var(--ink);border-radius:24px;padding:22px;width:min(380px,100%);text-align:center;box-shadow:0 20px 60px #0007;animation:pop .35s cubic-bezier(.2,1.4,.4,1)}
+.dlg{position:relative;overflow:hidden;background:var(--bg);color:var(--ink);border-radius:28px;padding:24px 20px 20px;width:min(390px,100%);max-height:calc(100vh - 36px);overflow-y:auto;text-align:center;
+box-shadow:0 24px 70px #000a;animation:pop .4s cubic-bezier(.2,1.4,.4,1);border:1px solid var(--line)}
 @keyframes pop{from{transform:scale(.7);opacity:0}}
-.dlg .big{font-size:76px;line-height:1.1}
-.dlg h2{margin:6px 0 4px;font-size:26px;line-height:1.1}
+.rays{position:absolute;left:50%;top:92px;width:520px;height:520px;margin:-260px 0 0 -260px;pointer-events:none;opacity:.5;
+background:repeating-conic-gradient(color-mix(in srgb,var(--c) 45%,transparent) 0 8deg,transparent 8deg 20deg);
+-webkit-mask:radial-gradient(circle,#000 10%,transparent 62%);mask:radial-gradient(circle,#000 10%,transparent 62%);animation:spin 30s linear infinite}
+.dlg>*{position:relative}.dlg>.rays{position:absolute}
+.big{height:110px;display:grid;place-items:center}
+.big .e{font-size:82px}.big svg.ic{width:104px;height:104px}
+.dlg h2{margin:6px 0 2px;font-size:28px;line-height:1.1;font-weight:800}
 .dlg p{margin:6px 0;color:var(--mut);font-size:15px}
-.dlg .row{display:flex;gap:8px;justify-content:center;margin-top:16px;flex-wrap:wrap}
-.btn{height:46px;border-radius:14px;border:0;padding:0 20px;font-weight:700;background:var(--acc);color:light-dark(#fff,#0d1f19)}
+.tag{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:800;color:var(--c);background:color-mix(in srgb,var(--c) 16%,transparent);border-radius:12px;padding:4px 10px}
+.formula{display:flex;align-items:center;justify-content:center;gap:8px;margin:10px 0 2px;font-weight:700;font-size:14px}
+.formula .e{font-size:26px}.formula svg.ic{width:30px;height:30px}
+.row{display:flex;gap:8px;justify-content:center;margin-top:18px;flex-wrap:wrap}
+.btn{min-height:48px;border-radius:16px;border:0;padding:0 22px;font-weight:800;background:var(--acc);color:light-dark(#fff,#0b1f18)}
 .btn.g{background:var(--panel);color:var(--ink);border:1px solid var(--line)}
 .btn.w{background:var(--acc2);color:#fff}
-.kick{font-size:13px;font-weight:700;color:var(--acc);text-transform:none}
+.kick{font-size:13px;font-weight:800;color:var(--gold)}
+.stats{display:flex;flex-direction:column;gap:7px;margin:14px 0 4px;text-align:left}
+.st{display:grid;grid-template-columns:7.5em 1fr 3.4em;align-items:center;gap:8px;font-size:13px;font-weight:700}
+.st .b{height:9px;border-radius:5px;background:var(--panel);overflow:hidden}.st .b i{display:block;height:100%;background:var(--c)}
+.st .v{text-align:right;color:var(--mut);font-variant-numeric:tabular-nums}
+textarea{width:100%;min-height:86px;border-radius:14px;border:1px solid var(--line);background:var(--tile);color:var(--ink);font:13px/1.3 monospace;padding:10px;user-select:text;-webkit-user-select:text}
+.ver{font-size:12px;color:var(--mut);margin-top:12px}
 </style>
 <div class="ov" id="ov" role="dialog" aria-modal="true"><div class="dlg" id="dlg"></div></div>
 
 <script>
 {
-// ---------- DATA: Název|ikona|A+B;C+D ----------
+// ---------- DATA: Název|ikona|A+B;C+D   (ikona začínající # = vlastní SVG) ----------
 const RAW=`Voda|💧|
 Oheň|🔥|
 Země|🌍|
 Vzduch|💨|
-Láva|🟠|Oheň+Země
+Láva|#ic-lava|Oheň+Země
 Pára|♨️|Voda+Oheň
-Bláto|🟤|Voda+Země
-Prach|🌫️|Země+Vzduch
+Bláto|#ic-blato|Voda+Země
+Prach|#ic-prach|Země+Vzduch
 Energie|⚡|Oheň+Vzduch
 Déšť|🌧️|Voda+Vzduch
 Moře|🌊|Voda+Voda
 Tlak|🗜️|Vzduch+Vzduch
-Vítr|🍃|Vzduch+Tlak
+Vítr|🌬️|Vzduch+Tlak
 Kámen|🪨|Láva+Voda;Láva+Vzduch
 Sopka|🌋|Láva+Země
 Oblak|☁️|Pára+Vzduch
 Nebe|🌤️|Oblak+Vzduch
 Kov|🔩|Kámen+Oheň
-Písek|🟨|Kámen+Vzduch;Kámen+Voda
+Písek|#ic-pisek|Kámen+Vzduch;Kámen+Voda
 Hora|⛰️|Kámen+Kámen;Země+Tlak
 Sklo|🪟|Písek+Oheň
-Hlína|🫙|Bláto+Písek
+Hlína|#ic-hlina|Bláto+Písek
 Cihla|🧱|Bláto+Oheň
 Keramika|🏺|Hlína+Oheň
 Blesk|🌩️|Oblak+Energie
 Bouře|⛈️|Oblak+Blesk;Déšť+Blesk
 Tornádo|🌪️|Vítr+Bouře;Vítr+Vítr
-Zemětřesení|💥|Země+Energie
+Zemětřesení|#ic-zemetreseni|Země+Energie
 Život|🧬|Moře+Blesk;Bláto+Blesk
 Bakterie|🦠|Život+Bláto
 Rostlina|🌱|Život+Země;Déšť+Země
@@ -190,7 +391,7 @@ Jezero|🛶|Řeka+Země
 Poušť|🏜️|Písek+Písek;Písek+Slunce
 Kaktus|🌵|Rostlina+Poušť
 Oáza|🌴|Poušť+Voda
-Pyramida|🔺|Poušť+Kámen
+Pyramida|#ic-pyramida|Poušť+Kámen
 Pláž|🏖️|Moře+Písek
 Ostrov|🏝️|Moře+Sopka
 Bažina|🪷|Bláto+Rostlina
@@ -224,7 +425,7 @@ Velbloud|🐫|Zvíře+Poušť
 Kůň|🐎|Zvíře+Vítr
 Jednorožec|🦄|Kůň+Duha
 Pegas|🪽|Kůň+Pták
-Pole|🟩|Země+Nástroj
+Pole|#ic-pole|Země+Nástroj
 Kráva|🐄|Zvíře+Pole
 Slepice|🐔|Pták+Pole
 Člověk|🧍|Hlína+Život
@@ -242,7 +443,7 @@ Hodiny|⏰|Čas+Nástroj
 Stáří|👴|Člověk+Čas
 Smrt|☠️|Stáří+Čas
 Duch|👻|Smrt+Dům;Smrt+Hrad
-Mumie|🧟|Pyramida+Smrt
+Mumie|#ic-mumie|Pyramida+Smrt
 Upír|🧛|Člověk+Noc
 Čert|😈|Duch+Oheň
 Anděl|👼|Duch+Nebe
@@ -267,11 +468,11 @@ Vesnice|🏘️|Dům+Dům
 Město|🏙️|Vesnice+Vesnice
 Silnice|🛣️|Kámen+Vesnice
 Dřevo|🪵|Strom+Nástroj
-Uhlí|⬛|Dřevo+Oheň;Strom+Oheň
+Uhlí|#ic-uhli|Dřevo+Oheň;Strom+Oheň
 Popel|⚱️|Uhlí+Oheň
 Diamant|💎|Uhlí+Tlak
-Ocel|🏗️|Kov+Uhlí
-Rez|🟫|Kov+Voda
+Ocel|#ic-ocel|Kov+Uhlí
+Rez|#ic-rez|Kov+Voda
 Zlato|🪙|Kov+Slunce
 Kámen mudrců|🔮|Lektvar+Zlato
 Nábytek|🪑|Dřevo+Nástroj
@@ -292,12 +493,12 @@ Svatba|💒|Láska+Prsten
 Rodina|👪|Svatba+Dítě
 Obilí|🌾|Rostlina+Pole
 Farmář|🧑‍🌾|Člověk+Pole
-Mouka|🥣|Obilí+Kámen
+Mouka|#ic-mouka|Obilí+Kámen
 Těsto|🫓|Mouka+Voda
 Chléb|🍞|Těsto+Oheň
 Knedlík|🥟|Těsto+Pára
 Maso|🍖|Zvíře+Oheň
-Svíčková|🍛|Knedlík+Maso
+Svíčková|#ic-svickova|Knedlík+Maso
 Pivo|🍺|Obilí+Bakterie
 Hospoda|🍻|Pivo+Dům
 Ovoce|🍎|Strom+Květina
@@ -317,7 +518,7 @@ Loď|⛵|Dřevo+Moře
 Námořník|⚓|Člověk+Loď
 Pirát|🏴‍☠️|Námořník+Meč
 Poklad|🧰|Pirát+Zlato
-Vůz|🛒|Kolo+Dřevo
+Vůz|#ic-vuz|Kolo+Dřevo
 Motor|⚙️|Kov+Pára
 Auto|🚗|Vůz+Motor
 Kolej|🛤️|Ocel+Silnice
@@ -351,16 +552,29 @@ Nemocnice|🏥|Lék+Dům
 Vánoční stromek|🎄|Strom+Sníh
 Dárek|🎁|Papír+Láska
 Ježíšek|🔔|Vánoční stromek+Dárek
-Kapr|🐠|Ryba+Vánoční stromek
+Kapr|#ic-kapr|Ryba+Vánoční stromek
 Sněhulák|☃️|Sníh+Člověk`;
+
+// ---------- KATEGORIE ----------
+const CATS=[
+ {k:'z',n:'Živly',c:'#3fa9f5',l:'Voda,Oheň,Země,Vzduch,Láva,Pára,Bláto,Prach,Energie,Déšť,Moře,Tlak,Vítr,Kámen,Sopka,Oblak,Písek,Hora,Hlína,Blesk,Bouře,Tornádo,Zemětřesení,Mráz,Jeskyně,Sníh,Led,Ledovec,Řeka,Jezero,Poušť,Oáza,Pláž,Ostrov,Bažina'},
+ {k:'p',n:'Příroda',c:'#4cc35a',l:'Život,Bakterie,Rostlina,Strom,Les,Květina,Kaktus,Pole,Obilí,Ovoce,Hrozny'},
+ {k:'a',n:'Zvířata',c:'#ff9838',l:'Ryba,Velryba,Mušle,Zvíře,Pták,Vejce,Ještěr,Dinosaurus,Fosilie,Krokodýl,Žába,Hmyz,Motýl,Včela,Pavouk,Pavučina,Chobotnice,Netopýr,Tučňák,Medvěd,Lední medvěd,Velbloud,Kůň,Kráva,Slepice,Myš,Kočka,Pes,Vlk,Žralok,Kapr'},
+ {k:'l',n:'Lidé',c:'#ff6f9f',l:'Člověk,Dítě,Láska,Stáří,Smrt,Farmář,Rybář,Kovář,Rytíř,Král,Princezna,Námořník,Pirát,Doktor,Astronaut,Rodina,Svatba,Oslava,Hudba,Koncert'},
+ {k:'j',n:'Jídlo',c:'#f2bf2c',l:'Omeleta,Mléko,Sýr,Máslo,Med,Mouka,Těsto,Chléb,Knedlík,Maso,Svíčková,Pivo,Víno,Džus,Slivovice,Koláč,Dort,Čaj,Káva'},
+ {k:'s',n:'Stavby',c:'#c48a55',l:'Kov,Sklo,Cihla,Keramika,Dřevo,Uhlí,Popel,Diamant,Ocel,Rez,Zlato,Perla,Papír,Kniha,Mapa,Peníze,Prsten,Poklad,Dům,Vesnice,Město,Silnice,Hrad,Pyramida,Most,Mrakodrap,Továrna,Banka,Obchod,Hobbymarket,Hospoda,Knihovna,Škola,Nemocnice,Nábytek,Postel,Ropa,Plast,Svíčka'},
+ {k:'t',n:'Technika',c:'#3cc4c4',l:'Nástroj,Kolo,Vůz,Meč,Motor,Auto,Kolej,Vlak,Loď,Parník,Letadlo,Smog,Benzín,Elektřina,Žárovka,Počítač,Internet,Telefon,Robot,Fotoaparát,Televize,Rádio,Kytara,Věda,Lék,Kompas'},
+ {k:'v',n:'Vesmír a čas',c:'#8f80ff',l:'Nebe,Slunce,Měsíc,Noc,Hvězda,Vesmír,Planeta,Duha,Čas,Hodiny,Raketa,Satelit'},
+ {k:'m',n:'Magie',c:'#c86bff',l:'Duch,Mumie,Upír,Čert,Anděl,Mikuláš,Kouzlo,Čaroděj,Víla,Golem,Lektvar,Kámen mudrců,Drak,Jednorožec,Pegas,Mořská panna,Pohádka,Vánoční stromek,Dárek,Ježíšek,Sněhulák'}];
+const CAT={};for(const c of CATS)for(const n of c.l.split(','))CAT[n]=c;
 
 const START=['Voda','Oheň','Země','Vzduch'];
 const GOAL='Kámen mudrců';
-const EL={},REC={},USES={};const ORDER=[];
+const EL={},REC={},USES={},MAKE={};const ORDER=[];
 const key=(a,b)=>a<b?a+'+'+b:b+'+'+a;
 for(const line of RAW.split('\n')){
-  const [n,i,r]=line.split('|');EL[n]={n,i};ORDER.push(n);
-  if(r) for(const p of r.split(';')){const [a,b]=p.split('+');REC[key(a,b)]=n;(USES[a]=USES[a]||new Set).add(key(a,b));(USES[b]=USES[b]||new Set).add(key(a,b))}
+  const [n,i,r]=line.split('|');EL[n]={n,i,c:CAT[n]||CATS[0]};ORDER.push(n);
+  if(r) for(const p of r.split(';')){const [a,b]=p.split('+');const k=key(a,b);REC[k]=n;(MAKE[n]=MAKE[n]||[]).push(k);(USES[a]=USES[a]||new Set).add(k);(USES[b]=USES[b]||new Set).add(k)}
 }
 const TOTAL=ORDER.length;
 
@@ -368,115 +582,160 @@ const TOTAL=ORDER.length;
 const SK='alchymie.v1';
 let S={found:[...START],pairs:[],fresh:[]};
 try{const s=JSON.parse(localStorage.getItem(SK)||'null');if(s&&Array.isArray(s.found))S=Object.assign(S,s)}catch(e){}
-S.found=S.found.filter(n=>EL[n]);
-let F=new Set(S.found),P=new Set(S.pairs),N=new Set(S.fresh||[]);
-const save=()=>{S.found=[...F];S.pairs=[...P];S.fresh=[...N];try{localStorage.setItem(SK,JSON.stringify(S))}catch(e){}};
+let F=new Set(S.found.filter(n=>EL[n])),P=new Set((S.pairs||[]).filter(k=>REC[k])),N=new Set((S.fresh||[]).filter(n=>EL[n]));
+START.forEach(n=>F.add(n));
+const save=()=>{S={found:[...F],pairs:[...P],fresh:[...N]};try{localStorage.setItem(SK,JSON.stringify(S))}catch(e){}};
+let pref={sort:'d',cat:''};try{Object.assign(pref,JSON.parse(localStorage.getItem(SK+'.ui')||'{}'))}catch(e){}
+const savePref=()=>{try{localStorage.setItem(SK+'.ui',JSON.stringify(pref))}catch(e){}};
 
 let slots=[null,null],tab='e',busy=false;
 const $=id=>document.getElementById(id);
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const norm=s=>s.normalize('NFD').replace(/[̀-ͯ]/g,'').toLowerCase();
+const norm=s=>s.normalize('NFD').replace(/[\u0300-\u036f]/g,'').toLowerCase();
+const ico=n=>{const i=EL[n].i;return i[0]==='#'?'<svg class="ic" viewBox="0 0 64 64"><use href="'+i+'"/></svg>':'<span class="e">'+i+'</span>'};
+const cv=n=>'--c:'+EL[n].c.c;
 
 function exhausted(n){const u=USES[n];if(!u)return true;for(const k of u){if(!F.has(REC[k]))return false}return true}
 
-function head(){$('cnt').textContent=F.size+' / '+TOTAL;$('bar').style.width=(F.size/TOTAL*100)+'%'}
+function head(){
+  const p=F.size/TOTAL;$('ringFg').setAttribute('stroke-dasharray',(p*119.4).toFixed(1)+' 200');
+  $('pct').textContent=Math.round(p*100)+'%';
+  $('cnt').innerHTML='<b>'+F.size+' z '+TOTAL+'</b>prvků objeveno';
+}
+
+function renderCats(){
+  const cnt={};let all=0;for(const n of F){cnt[EL[n].c.k]=(cnt[EL[n].c.k]||0)+1;all++}
+  $('cats').innerHTML='<button class="chip" style="--c:var(--acc)" data-k="" aria-pressed="'+(pref.cat==='')+'"><i></i>Vše <small>'+all+'</small></button>'+
+   CATS.map(c=>{const tot=c.l.split(',').length;return '<button class="chip" style="--c:'+c.c+'" data-k="'+c.k+'" aria-pressed="'+(pref.cat===c.k)+'"><i></i>'+esc(c.n)+' <small>'+(cnt[c.k]||0)+'/'+tot+'</small></button>'}).join('');
+}
 
 function renderSlots(){
   slots.forEach((n,i)=>{const s=$('s'+i);
-    if(n){s.className='slot f';s.innerHTML='<span class="e">'+EL[n].i+'</span><span class="n">'+esc(n)+'</span>'}
-    else{s.className='slot';s.innerHTML='<span class="ph">Vyber<br>prvek</span>'}});
+    if(n){s.className='slot f';s.style.cssText=cv(n);s.innerHTML=ico(n)+'<span class="n">'+esc(n)+'</span>'}
+    else{s.className='slot';s.style.cssText='';s.innerHTML='<span class="ph">Vyber<br>prvek</span>'}});
 }
 
 function renderList(){
   const q=norm($('q').value.trim());const L=$('list');
+  $('sort').style.display=tab==='e'?'':'none';$('sort').textContent=pref.sort==='a'?'A–Z':'Nové';
   if(tab==='e'){
-    let arr=[...F];if($('sort').value==='a')arr.sort((a,b)=>a.localeCompare(b,'cs'));
+    let arr=[...F];if(pref.sort==='a')arr.sort((a,b)=>a.localeCompare(b,'cs'));else arr.reverse();
+    if(pref.cat)arr=arr.filter(n=>EL[n].c.k===pref.cat);
     if(q)arr=arr.filter(n=>norm(n).includes(q));
     L.innerHTML='<div class="grid">'+(arr.length?arr.map(n=>{
-      const c=['tile'];if(exhausted(n))c.push('done');if(N.has(n))c.push('new');if(slots.includes(n))c.push('sel');
-      return '<button class="'+c.join(' ')+'" data-n="'+esc(n)+'"><span class="e">'+EL[n].i+'</span><span class="n">'+esc(n)+'</span></button>'}).join('')
-      :'<div class="empty">Nic takového zatím nemáš.</div>')+'</div>';
+      const c=['tile'];if(!USES[n])c.push('fin');else if(exhausted(n))c.push('done');if(N.has(n))c.push('new');if(slots.includes(n))c.push('sel');
+      return '<button class="'+c.join(' ')+'" style="'+cv(n)+'" data-n="'+esc(n)+'">'+ico(n)+'<span class="n">'+esc(n)+'</span></button>'}).join('')
+      +'<div class="legend"><span><i class="d1"></i>nový</span><span><i class="d2"></i>konečný prvek</span><span>vybledlé = vše objeveno</span></div>'
+      :'<div class="empty">Tady zatím nic nemáš.</div>')+'</div>';
   }else{
     let arr=[...P].reverse();
+    if(pref.cat)arr=arr.filter(k=>EL[REC[k]].c.k===pref.cat);
     if(q)arr=arr.filter(k=>norm(k+'+'+REC[k]).includes(q));
     L.innerHTML='<div class="rl">'+(arr.length?arr.map(k=>{const [a,b]=k.split('+');const r=REC[k];
-      return '<div class="rc">'+EL[a].i+' <b>'+esc(a)+'</b><span class="eq">+</span>'+EL[b].i+' <b>'+esc(b)+'</b><span class="r">= '+EL[r].i+' '+esc(r)+'</span></div>'}).join('')
+      return '<div class="rc"><span class="p">'+ico(a)+'<span>'+esc(a)+'</span></span><span class="op">+</span><span class="p">'+ico(b)+'<span>'+esc(b)+'</span></span><span class="op">=</span><span class="p r">'+ico(r)+'<span>'+esc(r)+'</span></span></div>'}).join('')
       :'<div class="empty">Zatím žádné objevené recepty.</div>')+'</div>';
   }
 }
+const renderAll=()=>{head();renderCats();renderSlots();renderList()};
 
 function msg(t){$('msg').textContent=t}
 function buzz(ms){try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}}
+function anim(id){const el=$(id);el.classList.remove('go');void el.offsetWidth;el.classList.add('go')}
 
 function pick(n){
   if(busy)return;N.delete(n);
   const i=slots[0]===null?0:(slots[1]===null?1:-1);
-  if(i<0){slots=[n,null]}else slots[i]=n;
+  if(i<0)slots=[n,null];else slots[i]=n;
   renderSlots();renderList();
-  if(slots[0]&&slots[1]){busy=true;setTimeout(combine,280)}
+  if(slots[0]&&slots[1]){busy=true;setTimeout(pour,260)}
   else msg('Vyber druhý prvek');
 }
 
-function combine(){
+function pour(){
   const [a,b]=slots;const k=key(a,b);const r=REC[k];
-  if(!r){
-    $('s0').classList.add('shake');$('s1').classList.add('shake');buzz(40);
-    msg(a+' + '+b+' … nic se nestalo');
-    setTimeout(()=>{slots=[null,null];renderSlots();renderList();busy=false},450);
-    return;
-  }
-  const isNew=!F.has(r);P.add(k);
-  if(isNew){F.add(r);N.add(r)}
-  save();head();slots=[null,null];renderSlots();renderList();busy=false;
-  if(isNew){buzz([30,40,60]);msg('Objeveno: '+r);showNew(r,a,b)}
-  else{msg(a+' + '+b+' = '+r+' (už máš)')}
+  $('s0').classList.add('pourL');$('s1').classList.add('pourR');
+  setTimeout(()=>{
+    for(const i of [0,1]){const s=$('s'+i);s.classList.add('nt');s.classList.remove('pourL','pourR')}
+    slots=[null,null];renderSlots();requestAnimationFrame(()=>{$('s0').classList.remove('nt');$('s1').classList.remove('nt')});
+    if(!r){anim('smoke');$('lab').classList.add('shake');setTimeout(()=>$('lab').classList.remove('shake'),460);buzz(40);
+      msg(a+' + '+b+' … nic nevzniklo');busy=false;renderList();return}
+    $('lab').style.setProperty('--liq',EL[r].c.c);anim('splash');
+    const isNew=!F.has(r);P.add(k);if(isNew){F.add(r);N.add(r)}save();
+    $('rise').innerHTML=ico(r);anim('rise');
+    setTimeout(()=>{
+      $('rise').classList.remove('go');busy=false;renderAll();
+      if(isNew){buzz([30,40,70]);msg('Objeveno: '+r);showNew(r,a,b)}
+      else msg(a+' + '+b+' = '+r+' (už máš)');
+    },isNew?850:700);
+  },460);
 }
 
-function dlg(html){$('dlg').innerHTML=html;$('ov').classList.add('on')}
+function dlg(html,c){const d=$('dlg');d.style.cssText=c?'--c:'+c:'--c:var(--acc)';d.innerHTML=html;$('ov').classList.add('on');d.scrollTop=0}
 function close(){$('ov').classList.remove('on')}
 window.onBack=()=>{if($('ov').classList.contains('on')){close();return true}if(slots[0]||slots[1]){slots=[null,null];renderSlots();renderList();return true}return false};
 
 function showNew(r,a,b){
-  const end=r===GOAL,all=F.size===TOTAL;
-  dlg('<div class="kick">'+(end?'Velké dílo dokonáno!':'Nový prvek')+'</div><div class="big">'+EL[r].i+'</div><h2>'+esc(r)+'</h2><p>'+esc(a)+' + '+esc(b)+'</p>'+
-    (end?'<p>Vytvořil jsi kámen mudrců. Hrát můžeš dál, objevit zbývá '+(TOTAL-F.size)+' prvků.</p>':'')+
-    (all?'<p>Objevil jsi všech '+TOTAL+' prvků. Gratuluju, mistře alchymisto!</p>':'')+
-    (!USES[r]&&!end?'<p>Tohle je konečný prvek, dál se kombinovat nedá.</p>':'')+
-    '<div class="row"><button class="btn" data-act="close">Pokračovat</button></div>');
+  const end=r===GOAL,all=F.size===TOTAL,c=EL[r].c;
+  dlg('<div class="rays"></div><div class="kick">'+(end?'Velké dílo dokonáno!':(all?'Všechno objeveno!':'Nový prvek'))+'</div><div class="big">'+ico(r)+'</div><h2>'+esc(r)+'</h2>'+
+    '<span class="tag">'+esc(c.n)+'</span>'+
+    '<div class="formula">'+ico(a)+esc(a)+' + '+ico(b)+esc(b)+'</div>'+
+    (end?'<p>Vytvořil jsi kámen mudrců! Hrát můžeš dál, zbývá objevit '+(TOTAL-F.size)+' prvků.</p>':'')+
+    (all?'<p>Všech '+TOTAL+' prvků je tvých. Gratuluju, mistře alchymisto!</p>':'')+
+    (!USES[r]&&!end?'<p>Konečný prvek, dál už se kombinovat nedá.</p>':'')+
+    '<p>'+F.size+' z '+TOTAL+' objeveno</p><div class="row"><button class="btn" data-act="close">Pokračovat</button></div>',c.c);
 }
 
 function hint(){
   const cand=[];
   for(const k in REC){const r=REC[k];if(F.has(r))continue;const [a,b]=k.split('+');if(F.has(a)&&F.has(b))cand.push(k)}
-  if(!cand.length){dlg('<div class="big">🏆</div><h2>Všechno hotovo</h2><p>Už není co objevit.</p><div class="row"><button class="btn" data-act="close">Zavřít</button></div>');return}
+  if(!cand.length){dlg('<div class="big"><span class="e">🏆</span></div><h2>Všechno hotovo</h2><p>Už není co objevit.</p><div class="row"><button class="btn" data-act="close">Zavřít</button></div>');return}
   const k=cand[Math.floor(Math.random()*cand.length)];const [a,b]=k.split('+');
-  dlg('<div class="kick">Nápověda</div><div class="big">'+EL[a].i+' + ❔</div><h2>Zkus '+esc(a)+'</h2><p>S jedním z prvků, které už máš, z něj něco vznikne.</p>'+
-    '<div class="row"><button class="btn g" data-act="close">Díky</button><button class="btn" data-act="reveal" data-k="'+esc(k)+'">Prozradit celé</button></div>');
+  dlg('<div class="kick">Nápověda</div><div class="big">'+ico(a)+'</div><h2>Zkus '+esc(a)+'</h2><p>S jedním z prvků, které už máš, z něj něco vznikne.</p>'+
+    '<div class="row"><button class="btn g" data-act="close">Díky</button><button class="btn" data-act="reveal" data-k="'+esc(k)+'">Prozradit druhý</button></div>',EL[a].c.c);
 }
 function reveal(k){const [a,b]=k.split('+');
-  dlg('<div class="kick">Nápověda</div><div class="big">'+EL[a].i+' + '+EL[b].i+'</div><h2>'+esc(a)+' + '+esc(b)+'</h2><p>Výsledek zůstává tajemstvím, smíchej je sám.</p><div class="row"><button class="btn" data-act="close">Jdu na to</button></div>')}
+  dlg('<div class="kick">Nápověda</div><div class="formula" style="font-size:16px">'+ico(a)+esc(a)+' + '+ico(b)+esc(b)+'</div><p>Co z nich vznikne, zjistíš v kotlíku.</p><div class="row"><button class="btn" data-act="close">Jdu na to</button></div>')}
 
 function menu(){
-  const rec=Object.keys(REC).length;
-  dlg('<div class="big">⚗️</div><h2>Alchymie</h2><p>Objeveno '+F.size+' z '+TOTAL+' prvků, '+P.size+' z '+rec+' receptů.</p>'+
-  '<p>Klepni na dva prvky, smíchají se v kotlíku. Vybledlé prvky už nemají žádnou neobjevenou kombinaci. Cílem je kámen mudrců, ale objevit můžeš všechno.</p>'+
-  '<div class="row"><button class="btn g" data-act="close">Zpět</button><button class="btn w" data-act="reset1">Začít znovu</button></div>')}
-function reset1(){dlg('<div class="big">🧹</div><h2>Smazat postup?</h2><p>Všechny objevené prvky a recepty zmizí.</p><div class="row"><button class="btn g" data-act="close">Ne</button><button class="btn w" data-act="reset2">Ano, smazat</button></div>')}
-function reset2(){F=new Set(START);P=new Set();N=new Set();save();slots=[null,null];head();renderSlots();renderList();close();msg('Začínáš znovu se čtyřmi živly')}
+  const rec=Object.keys(REC).length;const cnt={};for(const n of F)cnt[EL[n].c.k]=(cnt[EL[n].c.k]||0)+1;
+  dlg('<div class="kick">Alchymistův deník</div><h2>'+F.size+' z '+TOTAL+' prvků</h2><p>'+P.size+' z '+rec+' receptů objeveno</p>'+
+  '<div class="stats">'+CATS.map(c=>{const t=c.l.split(',').length,v=cnt[c.k]||0;return '<div class="st" style="--c:'+c.c+'"><span>'+esc(c.n)+'</span><span class="b"><i style="width:'+(v/t*100)+'%"></i></span><span class="v">'+v+'/'+t+'</span></div>'}).join('')+'</div>'+
+  '<p>Klepni na dva prvky a smíchej je v kotlíku. Cílem je kámen mudrců, ale objevit můžeš všechno.</p>'+
+  '<div class="row"><button class="btn g" data-act="backup">Záloha postupu</button><button class="btn w" data-act="reset1">Začít znovu</button></div>'+
+  '<div class="row" style="margin-top:8px"><button class="btn" data-act="close">Zpět do hry</button></div><div class="ver">Alchymie 1.1</div>');
+}
+function backup(){
+  const code=btoa(unescape(encodeURIComponent(JSON.stringify({f:[...F],p:[...P]}))));
+  dlg('<div class="kick">Záloha postupu</div><h2>Přenes si hru</h2><p>Zkopíruj kód a ulož si ho. Na jiném telefonu nebo po přeinstalaci ho sem vlož a klepni na Obnovit.</p>'+
+  '<textarea id="bk" spellcheck="false">'+esc(code)+'</textarea>'+
+  '<div class="row"><button class="btn g" data-act="copy">Zkopírovat</button><button class="btn" data-act="restore">Obnovit z kódu</button></div>'+
+  '<div class="row" style="margin-top:8px"><button class="btn g" data-act="menu">Zpět</button></div>');
+}
+function copyBk(){const t=$('bk');t.focus();t.select();let ok=false;try{ok=document.execCommand('copy')}catch(e){}
+  try{navigator.clipboard&&navigator.clipboard.writeText(t.value).then(()=>msg('Záloha zkopírována'))}catch(e){}
+  if(ok)msg('Záloha zkopírována');}
+function restore(){
+  try{const d=JSON.parse(decodeURIComponent(escape(atob($('bk').value.trim()))));
+    if(!Array.isArray(d.f))throw 0;F=new Set([...START,...d.f.filter(n=>EL[n])]);P=new Set((d.p||[]).filter(k=>REC[k]));N=new Set();
+    save();renderAll();close();msg('Postup obnoven: '+F.size+' prvků')}
+  catch(e){$('bk').style.borderColor='var(--acc2)';msg('Kód zálohy je neplatný')}
+}
+function reset1(){dlg('<div class="big"><span class="e">🧹</span></div><h2>Smazat postup?</h2><p>Všechny objevené prvky a recepty zmizí.</p><div class="row"><button class="btn g" data-act="menu">Ne</button><button class="btn w" data-act="reset2">Ano, smazat</button></div>')}
+function reset2(){F=new Set(START);P=new Set();N=new Set();save();slots=[null,null];pref.cat='';savePref();$('lab').style.setProperty('--liq','#4fd1a5');renderAll();close();msg('Začínáš znovu se čtyřmi živly')}
 
 // ---------- UDÁLOSTI ----------
 $('list').addEventListener('click',e=>{const t=e.target.closest('.tile');if(t)pick(t.dataset.n)});
 [0,1].forEach(i=>$('s'+i).addEventListener('click',()=>{if(busy)return;slots[i]=null;renderSlots();renderList()}));
 $('q').addEventListener('input',renderList);
-$('sort').addEventListener('change',()=>{try{localStorage.setItem(SK+'.sort',$('sort').value)}catch(e){}renderList()});
-const setTab=t=>{tab=t;$('tabE').setAttribute('aria-selected',t==='e');$('tabR').setAttribute('aria-selected',t==='r');$('sort').style.display=t==='e'?'':'none';renderList()};
+$('sort').addEventListener('click',()=>{pref.sort=pref.sort==='a'?'d':'a';savePref();renderList()});
+$('cats').addEventListener('click',e=>{const c=e.target.closest('.chip');if(!c)return;pref.cat=c.dataset.k;savePref();renderCats();renderList()});
+const setTab=t=>{tab=t;$('tabE').setAttribute('aria-pressed',t==='e');$('tabR').setAttribute('aria-pressed',t==='r');renderList()};
 $('tabE').addEventListener('click',()=>setTab('e'));$('tabR').addEventListener('click',()=>setTab('r'));
 $('hintBtn').addEventListener('click',hint);$('menuBtn').addEventListener('click',menu);
 $('ov').addEventListener('click',e=>{if(e.target===$('ov'))return close();const b=e.target.closest('[data-act]');if(!b)return;
-  const a=b.dataset.act;if(a==='close')close();else if(a==='reveal')reveal(b.dataset.k);else if(a==='reset1')reset1();else if(a==='reset2')reset2()});
+  const a=b.dataset.act;({close,menu,backup,reset1,reset2,restore,copy:copyBk,reveal:()=>reveal(b.dataset.k)})[a]()});
 
-try{const so=localStorage.getItem(SK+'.sort');if(so)$('sort').value=so}catch(e){}
-head();renderSlots();renderList();
+renderAll();
 }
 </script>
 </body>

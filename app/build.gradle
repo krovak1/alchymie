@@ -2,6 +2,24 @@ plugins {
     id 'com.android.application'
 }
 
+// ---- Podpisový klíč ----------------------------------------------------------
+// Lokálně: keystore/keystore.properties + keystore/alchymie-release.jks (mimo git!)
+// GitHub Actions: proměnné ALCHYMIE_KEYSTORE_FILE a ALCHYMIE_KEYSTORE_PASSWORD (ze secrets)
+def ks = new Properties()
+def ksProps = rootProject.file('keystore/keystore.properties')
+if (ksProps.exists()) ksProps.withInputStream { ks.load(it) }
+
+def envFile = System.getenv('ALCHYMIE_KEYSTORE_FILE')
+def storeFilePath = envFile ?: (ks.getProperty('storeFile') ? rootProject.file('keystore/' + ks.getProperty('storeFile')).path : null)
+def storePass = System.getenv('ALCHYMIE_KEYSTORE_PASSWORD') ?: ks.getProperty('storePassword')
+def keyAliasName = ks.getProperty('keyAlias') ?: 'alchymie'
+def keyPass = System.getenv('ALCHYMIE_KEYSTORE_PASSWORD') ?: ks.getProperty('keyPassword')
+def hasReleaseKey = storeFilePath && new File(storeFilePath).exists() && storePass
+
+if (!hasReleaseKey) {
+    logger.warn('POZOR: release klíč nenalezen, APK se podepíše debug klíčem (nepůjde aktualizovat přes verzi s release klíčem).')
+}
+
 android {
     namespace 'cz.chromy.alchymie'
     compileSdk 34
@@ -13,14 +31,26 @@ android {
         // Na GitHubu roste s každým buildem, aby šla nová verze nainstalovat přes starou
         def runNo = (System.getenv('GITHUB_RUN_NUMBER') ?: '0').toInteger()
         versionCode 1 + runNo
-        versionName '1.0' + (runNo > 0 ? '.' + runNo : '')
+        versionName '1.1' + (runNo > 0 ? '.' + runNo : '')
+    }
+
+    signingConfigs {
+        release {
+            if (hasReleaseKey) {
+                storeFile file(storeFilePath)
+                storePassword storePass
+                keyAlias keyAliasName
+                keyPassword keyPass
+                enableV1Signing true
+                enableV2Signing true
+            }
+        }
     }
 
     buildTypes {
         release {
             minifyEnabled false
-            // Release se podepisuje debug klíčem, aby šel APK rovnou nainstalovat.
-            signingConfig signingConfigs.debug
+            signingConfig hasReleaseKey ? signingConfigs.release : signingConfigs.debug
         }
     }
 
