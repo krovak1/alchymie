@@ -3,6 +3,7 @@
 #   ./google-play.sh otisk            název balíčku a otisk klíče pro registraci v Play Console
 #   ./google-play.sh dukaz "TEXT"     podepsané APK, kterým Googlu dokážeš, že je klíč tvůj
 #   ./google-play.sh klic             tvůj klíč zašifrovaný pro Google, aby měla verze z Play stejný podpis
+#   ./google-play.sh zaloha           stáhne klíč z GitHubu do složky keystore/ (jednou ho pak ulož i jinam)
 #   ./google-play.sh aab              stáhne poslední AAB pro první ruční nahrání
 #   ./google-play.sh ucet SOUBOR.json uloží přístup pro automatické odesílání
 #   ./google-play.sh vydej [test|interni|produkce]   GitHub i Google Play jedním příkazem
@@ -11,32 +12,41 @@ set -euo pipefail
 cd "$(dirname "$0")"
 REPO="krovak1/alchymie"; BALICEK="cz.chromy.alchymie"; KS="keystore/alchymie-release.jks"
 die() { echo; echo "✘ $*"; exit 1; }
-heslo() { [ -f "$KS" ] && [ -f keystore/keystore.properties ] || die "Chybí složka keystore/ s klíčem. Zkopíruj ji sem ze zálohy."; grep '^storePassword=' keystore/keystore.properties | cut -d= -f2- | tr -d '\r'; }
-alias_() { grep '^keyAlias=' keystore/keystore.properties | cut -d= -f2- | tr -d '\r' || true; }
-java_() { command -v "$1" || { for d in "${JAVA_HOME:-/x}" "$HOME"/.cache/alchymie/jdk-21 /usr/lib/jvm/*; do [ -x "$d/bin/$1" ] && { echo "$d/bin/$1"; return; }; done; die "Chybí Java. Spusť jednou ./build.sh, ten ji stáhne."; }; }
 gh_() { command -v gh >/dev/null || die "Chybí GitHub CLI. Fedora: sudo dnf install gh, Windows: winget install GitHub.cli"; gh auth status >/dev/null 2>&1 || gh auth login -w -p https; }
+# pomocné běhy fungují i dřív, než se větev google-play sloučí do main
+vetev() { gh api "repos/$REPO/contents/google-play.sh?ref=main" >/dev/null 2>&1 && echo main || echo google-play; }
+OTISK="A2:E4:A2:61:9F:4D:0F:AF:FF:50:F7:72:14:24:17:62:72:16:7A:D9:0C:E9:92:E4:DE:62:49:70:4C:EB:59:68"
+# spusť PARAMETR HODNOTA ARTEFAKT SLOŽKA: pomocný běh na GitHubu a stažení výsledku
+spust() {
+  gh_; local OLD ID; OLD=$(beh workflow_dispatch); gh workflow run build.yml -R "$REPO" --ref "$(vetev)" -f "$1=$2" >/dev/null
+  ID=$OLD; for _ in $(seq 30); do sleep 3; ID=$(beh workflow_dispatch); [ "$ID" != "$OLD" ] && break; done
+  [ "$ID" != "$OLD" ] || die "Běh se nespustil: https://github.com/$REPO/actions"
+  echo "GitHub pracuje, trvá to pár minut…"; gh run watch "$ID" -R "$REPO" --exit-status --interval 10 >/dev/null || die "Selhalo: https://github.com/$REPO/actions/runs/$ID"
+  rm -rf "$4"; gh run download "$ID" -R "$REPO" -n "$3" -D "$4"
+}
 beh() { gh run list -R "$REPO" --workflow build.yml --event "$1" -L 1 --json databaseId --jq '.[0].databaseId // 0'; }
 
 case "${1:-}" in
   otisk)
-    P=$(heslo); echo "Balíček:  $BALICEK"
-    echo "SHA-256:  $(LC_ALL=C "$(java_ keytool)" -list -v -keystore "$KS" -storepass "$P" | grep -m1 'SHA256:' | sed 's/.*SHA256: *//')" ;;
+    echo "Balíček:  $BALICEK"; echo "SHA-256:  $OTISK" ;;
   dukaz)
     [ -n "${2:-}" ] || die 'Chybí text z Play Console: ./google-play.sh dukaz "TEXT"'
-    gh_; OLD=$(beh workflow_dispatch); gh workflow run build.yml -R "$REPO" --ref main -f dukaz="$2"
-    ID=$OLD; for _ in $(seq 30); do sleep 3; ID=$(beh workflow_dispatch); [ "$ID" != "$OLD" ] && break; done
-    [ "$ID" != "$OLD" ] || die "Běh se nespustil: https://github.com/$REPO/actions"
-    echo "Sestavuji, trvá to pár minut…"; gh run watch "$ID" -R "$REPO" --exit-status --interval 10 >/dev/null || die "Selhalo: https://github.com/$REPO/actions/runs/$ID"
-    rm -rf dist/dukaz; gh run download "$ID" -R "$REPO" -n dukaz-klice -D dist/dukaz
+    spust dukaz "$2" dukaz-klice dist/dukaz
     echo "✔ Nahraj v Play Console: $(pwd)/dist/dukaz/Alchymie-dukaz-klice.apk" ;;
   klic)
-    P=$(heslo); A=$(alias_); A=${A:-alchymie}
-    najdi() { ls -t "$HOME"/Downloads/$1 "$HOME"/Stažené/$1 "$HOME"/Plocha/$1 "$HOME"/Desktop/$1 ./$1 2>/dev/null | head -1 || true; }
-    JAR=$(najdi 'pepk*.jar'); PEM=$(najdi 'encryption_public_key*.pem')
-    [ -n "$JAR" ] && [ -n "$PEM" ] || die "V Play Console u podpisu aplikace zvol nahrání klíče z Java keystore a stáhni pepk.jar a encryption_public_key.pem do Stažených."
-    mkdir -p dist; rm -f dist/klic-pro-google-play.zip
-    "$(java_ java)" -jar "$JAR" --keystore="$KS" --alias="$A" --output=dist/klic-pro-google-play.zip --include-cert --rsa-aes-encryption --encryption-key-path="$PEM" --keystore-pass="$P" --key-pass="$P"
-    echo "✔ Nahraj v Play Console: $(pwd)/dist/klic-pro-google-play.zip" ;;
+    PEM=$(ls -t "$HOME"/Downloads/encryption_public_key*.pem "$HOME"/Stažené/encryption_public_key*.pem ./encryption_public_key*.pem 2>/dev/null | head -1 || true)
+    [ -n "$PEM" ] || die "V Play Console u podpisu aplikace zvol nahrání klíče z Java keystore a stáhni encryption_public_key.pem do Stažených."
+    spust pem "$(tr -d '\r' < "$PEM")" klic dist/klic
+    echo "✔ Nahraj v Play Console: $(pwd)/dist/klic/klic-pro-google-play.zip" ;;
+  zaloha)
+    [ ! -f "$KS" ] || die "Klíč už v této složce je: $(pwd)/keystore"
+    command -v openssl >/dev/null || die "Chybí openssl."
+    T=$(mktemp -d); trap 'rm -rf "$T"' EXIT
+    MSYS_NO_PATHCONV=1 openssl req -x509 -newkey rsa:3072 -nodes -keyout "$T/k.pem" -out "$T/c.pem" -days 2 -subj "/CN=zaloha" 2>/dev/null
+    spust zaloha "$(base64 < "$T/c.pem" | tr -d '\r\n')" klic "$T/ven"
+    mkdir -p keystore; chmod 700 keystore; openssl cms -decrypt -binary -inform DER -in "$T/ven/zaloha.cms" -inkey "$T/k.pem" -out "$T/z.tar"; tar -xf "$T/z.tar" -C keystore
+    [ -s "$KS" ] || die "Záloha se nepovedla."
+    echo "✔ Klíč i heslo jsou v $(pwd)/keystore. Zkopíruj tu složku ještě na flashku nebo do cloudu a nikomu ji neposílej." ;;
   aab)
     gh_; ID=$(gh run list -R "$REPO" --workflow build.yml --branch main --event push --status success -L 1 --json databaseId --jq '.[0].databaseId // empty'); [ -n "$ID" ] || die "Na větvi main ještě není sestavení."
     rm -rf dist/aab; gh run download "$ID" -R "$REPO" -n Alchymie-aab -D dist/aab; echo "✔ $(pwd)/dist/aab/Alchymie.aab" ;;
@@ -50,5 +60,5 @@ case "${1:-}" in
     if [ "$T" = production ]; then read -rp "Opravdu všem uživatelům Google Play? (ano/ne) " x; [ "$x" = ano ] || die "Zrušeno."; fi
     gh variable set PLAY_TRACK -R "$REPO" -b "$T"; exec bash ./github-build.sh ;;
   vypni) gh_; gh variable delete PLAY_TRACK -R "$REPO" 2>/dev/null || true; echo "✔ Další verze půjdou jen na GitHub." ;;
-  *) sed -n '2,10p' "$0" | sed 's/^# \?//' ;;
+  *) sed -n '2,11p' "$0" | sed 's/^# \?//' ;;
 esac

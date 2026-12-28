@@ -23,7 +23,20 @@ echo     prihlasen jako %GHU%
 
 echo ==^> Priprava git repozitare
 set "NEWGIT=0"
-if not exist .git ( git init -q -b main & set "NEWGIT=1" )
+if not exist .git (
+  git init -q -b main
+  set "NEWGIT=1"
+  rem slozka rozbalena ze zipu navaze na historii z GitHubu, soubory zustanou, jak jsou
+  gh repo view "%GHU%/%REPO%" >nul 2>&1
+  if not errorlevel 1 (
+    git remote add origin "https://github.com/%GHU%/%REPO%.git"
+    git fetch -q origin main
+    if errorlevel 1 ( rmdir /s /q .git & echo Historii z GitHubu se nepodarilo stahnout, zkus to znovu. & exit /b 1 )
+    git update-ref refs/heads/main FETCH_HEAD
+    git reset -q
+    set "NEWGIT=0"
+  )
+)
 git config user.name  >nul 2>&1 || git config user.name "%GHU%"
 git config user.email >nul 2>&1 || git config user.email "%GHU%@users.noreply.github.com"
 rem klic nikdy do gitu

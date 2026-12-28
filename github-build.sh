@@ -28,6 +28,15 @@ echo "==> Příprava git repozitáře"
 NEWGIT=0
 if [ ! -d .git ]; then
   git init -q -b main; NEWGIT=1
+  # složka rozbalená ze zipu naváže na historii z GitHubu, soubory zůstanou, jak jsou
+  if gh repo view "$GHU/$REPO" >/dev/null 2>&1; then
+    gh auth setup-git >/dev/null 2>&1 || true
+    git remote add origin "https://github.com/$GHU/$REPO.git"
+    if [ -n "$(git ls-remote origin refs/heads/main)" ]; then
+      git fetch -q origin main || { rm -rf .git; echo "Historii z GitHubu se nepodařilo stáhnout, zkus to znovu."; exit 1; }
+      git update-ref refs/heads/main FETCH_HEAD; git reset -q; NEWGIT=0
+    fi
+  fi
 fi
 git config user.name  >/dev/null 2>&1 || git config user.name  "$GHU"
 git config user.email >/dev/null 2>&1 || git config user.email "$GHU@users.noreply.github.com"

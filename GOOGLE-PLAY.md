@@ -4,6 +4,8 @@ Podpis je všude stejný, takže verze z GitHubu, AppForge i Google Play se navz
 
 ## Jednou na začátku
 
+**0. Záloha klíče:** `./google-play.sh zaloha` stáhne klíč do složky `keystore/`. Zkopíruj ji ještě jinam. GitHub tajné hodnoty zpátky neukáže, takže bez zálohy je klíč jen na jednom místě.
+
 **1. Registrace balíčku** (ověření vývojáře, stačí i pro GitHub a AppForge)
 `./google-play.sh otisk` vypíše balíček a otisk. V Play Console otevři Android developer verification → Package names → Register package name. Když Google chce důkaz klíče, zkopíruj jeho text a spusť `./google-play.sh dukaz "TEXT"`.
 
@@ -11,7 +13,7 @@ Podpis je všude stejný, takže verze z GitHubu, AppForge i Google Play se navz
 Play Console → Create app: název Alchymie, čeština, hra, zdarma.
 
 **3. Podpis: udělej to dřív, než nahraješ první AAB**
-V nastavení Play App Signing zvol nahrání vlastního klíče z Java keystore (Export and upload a key from Java keystore). Stáhni `pepk.jar` a `encryption_public_key.pem`, spusť `./google-play.sh klic` a nahraj vzniklý zip. Kdyby Google vytvořil nový klíč, verze z Play a z GitHubu by se navzájem nepřepsaly.
+V nastavení Play App Signing zvol nahrání vlastního klíče z Java keystore (Export and upload a key from Java keystore). Stáhni `encryption_public_key.pem` do Stažených, spusť `./google-play.sh klic` a nahraj vzniklý zip. Klíč na počítači mít nemusíš, vezme se z tajných proměnných GitHubu a ven jde jen zašifrovaný pro Google. Kdyby Google vytvořil nový klíč, verze z Play a z GitHubu by se navzájem nepřepsaly.
 Kontrola: otisk „App signing key certificate“ v konzoli musí být stejný jako z příkazu `otisk`.
 
 **4. Dotazníky** (App content). Návrh odpovědí, zkontroluj je, prohlášení podáváš ty:

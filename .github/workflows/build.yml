@@ -10,12 +10,54 @@ on:
         description: 'Jen důkaz klíče pro Google: vložte text z Play Console (nic se nevydá)'
         required: false
         default: ''
+      pem:
+        description: 'Jen klíč pro Google: obsah encryption_public_key.pem z Play Console'
+        required: false
+        default: ''
+      zaloha:
+        description: 'Jen záloha klíče: vyplňuje skript google-play.sh zaloha'
+        required: false
+        default: ''
 
 permissions:
   contents: write   # kvůli vytvoření releasu
 
 jobs:
+  # Klíč opustí GitHub jen zašifrovaný: pro Google jeho klíčem, pro zálohu klíčem z vašeho počítače.
+  klic:
+    if: inputs.pem != '' || inputs.zaloha != ''
+    runs-on: ubuntu-latest
+    permissions: { contents: read }
+    env:
+      PEM: ${{ inputs.pem }}
+      ZALOHA: ${{ inputs.zaloha }}
+      KS_B64: ${{ secrets.ALCHYMIE_KEYSTORE_B64 }}
+      KS_PW: ${{ secrets.ALCHYMIE_KEYSTORE_PASSWORD }}
+    steps:
+      - uses: actions/setup-java@v5
+        with: { distribution: temurin, java-version: '17' }
+      - name: Zašifrovat klíč
+        run: |
+          umask 077; cd "$RUNNER_TEMP"; mkdir -p klic ven
+          [ -n "$KS_B64" ] && [ -n "$KS_PW" ] || { echo "::error::Na GitHubu není uložený podpisový klíč."; exit 1; }
+          echo "$KS_B64" | base64 -d > klic/alchymie-release.jks
+          if [ -n "$PEM" ]; then
+            printf '%s\n' "$PEM" > google.pem; openssl pkey -pubin -in google.pem -noout
+            curl -fsSL -o pepk.jar https://www.gstatic.com/play-apps-publisher-rapid/signing-tool/prod/pepk.jar
+            java -jar pepk.jar --keystore=klic/alchymie-release.jks --alias=alchymie --output=ven/klic-pro-google-play.zip \
+              --include-cert --rsa-aes-encryption --encryption-key-path=google.pem --keystore-pass="$KS_PW" --key-pass="$KS_PW"
+          fi
+          if [ -n "$ZALOHA" ]; then
+            printf 'storeFile=alchymie-release.jks\nstorePassword=%s\nkeyAlias=alchymie\nkeyPassword=%s\n' "$KS_PW" "$KS_PW" > klic/keystore.properties
+            printf '%s' "$ZALOHA" | base64 -d > pro.pem
+            tar -C klic -cf - . | openssl cms -encrypt -binary -aes-256-cbc -outform DER -out ven/zaloha.cms pro.pem
+          fi
+          rm -rf klic; ls -la ven
+      - uses: actions/upload-artifact@v4
+        with: { name: klic, path: '${{ runner.temp }}/ven', retention-days: 1 }
+
   build:
+    if: inputs.pem == '' && inputs.zaloha == ''
     runs-on: ubuntu-latest
     env:
       DUKAZ: ${{ inputs.dukaz }}
