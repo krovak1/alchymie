@@ -127,7 +127,7 @@ jobs:
     needs: build
     runs-on: ubuntu-latest
     timeout-minutes: 12
-    strategy: { fail-fast: false, matrix: { api: [36, 29] } }
+    strategy: { fail-fast: false, matrix: { include: [ { api: 36, gpu: swiftshader }, { api: 35, gpu: swiftshader_indirect }, { api: 29, gpu: swiftshader_indirect } ] } }
     steps:
       - uses: actions/checkout@v5
       - uses: actions/download-artifact@v4
@@ -141,6 +141,6 @@ jobs:
           arch: x86_64
           target: google_apis
           force-avd-creation: false
-          emulator-options: -no-window -gpu swiftshader_indirect -noaudio -no-boot-anim -camera-back none
+          emulator-options: -no-window -gpu ${{ matrix.gpu }} -noaudio -no-boot-anim -camera-back none
           disable-animations: true
           script: bash zkouska.sh ${{ matrix.api }}

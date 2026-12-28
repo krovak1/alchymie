@@ -172,7 +172,7 @@ background:color-mix(in srgb,var(--bg2) 92%,transparent);-webkit-backdrop-filter
 .brand h1{font:700 26px/1.05 Cinzel,Georgia,serif;margin:0;letter-spacing:.02em;color:var(--gold)}
 .ring{position:relative;width:46px;height:46px;flex:none}
 .ring svg{width:46px;height:46px;transform:rotate(-90deg)}
-.ring b{position:absolute;inset:0;display:grid;place-items:center;font-size:12px;font-weight:800;font-variant-numeric:tabular-nums}
+.ring b{position:absolute;top:0;right:0;bottom:0;left:0;display:grid;place-items:center;font-size:12px;font-weight:800;font-variant-numeric:tabular-nums}
 .cnt{font-size:13px;color:var(--mut);line-height:1.15}
 .cnt b{display:block;color:var(--ink);font-size:16px;font-variant-numeric:tabular-nums}
 .ib{width:46px;height:46px;border-radius:14px;border:1px solid var(--line);background:var(--panel);display:grid;place-items:center;padding:0}
@@ -312,7 +312,7 @@ display:flex;flex-direction:column;align-items:center;justify-content:center;gap
 <main id="list"></main>
 
 <style>
-.ov{position:fixed;inset:0;z-index:20;background:#0009;display:none;align-items:center;justify-content:center;padding:18px}
+.ov{position:fixed;top:0;right:0;bottom:0;left:0;z-index:20;background:#0009;display:none;align-items:center;justify-content:center;padding:18px}
 .ov.on{display:flex}
 .dlg{position:relative;overflow:hidden;background:var(--bg);color:var(--ink);border-radius:28px;padding:24px 20px 20px;width:min(390px,100%);max-height:calc(100vh - 36px);overflow-y:auto;text-align:center;
 box-shadow:0 24px 70px #000a;animation:pop .4s cubic-bezier(.2,1.4,.4,1);border:1px solid var(--line)}
