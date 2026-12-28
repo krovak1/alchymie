@@ -1,6 +1,6 @@
 # Zásady ochrany soukromí: Alchymie
 
-Platí od 28. prosince 2026. Vývojář: Marek Chromý, kontakt: https://github.com/krovak1/alchymie/issues
+Platí od 28. prosince 2026. Vývojář: Marek Chromý, marekchromy@seznam.cz
 
 **Alchymie o vás nesbírá, neodesílá ani nesdílí žádné údaje.**
 
@@ -9,12 +9,12 @@ Platí od 28. prosince 2026. Vývojář: Marek Chromý, kontakt: https://github.
 - Jediné oprávnění je vibrace.
 - Postup smažete v nabídce hry volbou „Začít znovu“ nebo odinstalováním.
 
-Zásady platí pro všechny věkové skupiny. Kdyby se někdy změnily, změna bude popsaná tady. Na dotazy odpovím na uvedeném kontaktu.
+Zásady platí pro všechny věkové skupiny. Kdyby se někdy změnily, změna bude popsaná tady. Na dotazy odpovím na uvedeném e-mailu.
 
 ---
 
 # Privacy policy: Alchymie
 
-Effective December 28, 2026. Developer: Marek Chromý, contact: https://github.com/krovak1/alchymie/issues
+Effective December 28, 2026. Developer: Marek Chromý, marekchromy@seznam.cz
 
 **Alchymie does not collect, send or share any data.** The game has no internet access, ads, analytics, accounts or purchases. Your progress is stored only on your device; if Android backup is turned on, the system may store it in your own Google account, which the developer cannot access. The only permission used is vibration. You can delete your progress in the game menu or by uninstalling the app.

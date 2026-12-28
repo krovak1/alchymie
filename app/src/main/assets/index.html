@@ -18,10 +18,15 @@
 @font-face{font-family:Nunito;src:url(fonts/nunito-latinext-700.woff2) format("woff2");font-weight:700;font-display:swap;unicode-range:U+0100-02AF,U+1E00-1EFF}
 @font-face{font-family:Nunito;src:url(fonts/nunito-latin-800.woff2) format("woff2");font-weight:800;font-display:swap;unicode-range:U+0000-00FF,U+2000-206F,U+20AC,U+2122,U+2212}
 @font-face{font-family:Nunito;src:url(fonts/nunito-latinext-800.woff2) format("woff2");font-weight:800;font-display:swap;unicode-range:U+0100-02AF,U+1E00-1EFF}
-:root{color-scheme:light dark;
+:root{color-scheme:dark;
+--bg:#140d1a;--bg2:#1d1426;--panel:#231830;--tile:#2a1e36;
+--ink:#f3e9d8;--mut:#a897ab;--line:#3b2b48;
+--acc:#4fd1a5;--acc2:#ff8a6b;--gold:#e7b95a;--sh:#00000066}
+/* starší Android WebView light-dark() nezná, zůstane mu tmavý vzhled */
+@supports (color:light-dark(#000,#fff)){:root{color-scheme:light dark;
 --bg:light-dark(#f4ead6,#140d1a);--bg2:light-dark(#eadcc0,#1d1426);--panel:light-dark(#e6d6b6,#231830);--tile:light-dark(#fffaf0,#2a1e36);
 --ink:light-dark(#2b1830,#f3e9d8);--mut:light-dark(#6e5b6c,#a897ab);--line:light-dark(#d3bf99,#3b2b48);
---acc:light-dark(#0f7d5e,#4fd1a5);--acc2:light-dark(#b8432c,#ff8a6b);--gold:light-dark(#9a6a12,#e7b95a);--sh:light-dark(#5a3d1e22,#00000066)}
+--acc:light-dark(#0f7d5e,#4fd1a5);--acc2:light-dark(#b8432c,#ff8a6b);--gold:light-dark(#9a6a12,#e7b95a);--sh:light-dark(#5a3d1e22,#00000066)}}
 :root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 html,body{height:100%}

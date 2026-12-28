@@ -18,7 +18,7 @@ Kontrola: otisk „App signing key certificate“ v konzoli musí být stejný j
 
 | Otázka | Odpověď | Proč |
 |---|---|---|
-| Zásady soukromí | https://github.com/krovak1/alchymie/blob/main/SOUKROMI.md | do souboru můžeš doplnit i veřejný e-mail |
+| Zásady soukromí | https://github.com/krovak1/alchymie/blob/main/SOUKROMI.md |  |
 | Přístup k aplikaci | vše dostupné bez přihlášení | |
 | Reklamy | ne | |
 | Cílová skupina | 13 a více let | u mladších platí přísnější pravidla pro rodiny a ve hře je pivo, víno a slivovice |
