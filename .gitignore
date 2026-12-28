@@ -6,3 +6,7 @@ dist/
 *.iml
 .idea/
 keystore/
+dist/
+*service-account*.json
+pepk*.jar
+encryption_public_key*.pem

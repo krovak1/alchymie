@@ -50,7 +50,7 @@ a sestaví znovu. Jiný název repa: `REPO=jmeno ./github-build.sh`.
 
 Zkopíruj `Alchymie.apk` do telefonu a otevři ho. Android se zeptá na povolení
 instalace z neznámých zdrojů (pro správce souborů / prohlížeč), to povol.
-APK je podepsané debug klíčem, Play Protect může zobrazit upozornění.
+APK je podepsané vlastním klíčem. Play Protect může u nové verze zobrazit upozornění.
 
 ## Úpravy hry
 
@@ -72,3 +72,7 @@ nahraje do GitHub Secrets (`ALCHYMIE_KEYSTORE_B64`, `ALCHYMIE_KEYSTORE_PASSWORD`
 
 **Klíč si zálohuj** (pCloud, flashka). Když ho ztratíš, novou verzi aplikace
 už nepůjde nainstalovat přes starou – jen odinstalovat a začít znovu.
+
+## Google Play
+
+Postup a příkazy jsou v [GOOGLE-PLAY.md](GOOGLE-PLAY.md), zásady soukromí v [SOUKROMI.md](SOUKROMI.md).

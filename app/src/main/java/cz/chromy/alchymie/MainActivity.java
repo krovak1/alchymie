@@ -2,7 +2,6 @@ package cz.chromy.alchymie;
 
 import android.annotation.SuppressLint;
 import android.app.Activity;
-import android.content.res.Configuration;
 import android.graphics.Color;
 import android.os.Bundle;
 import android.view.View;
@@ -20,17 +19,11 @@ public class MainActivity extends Activity {
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
 
-        boolean dark = (getResources().getConfiguration().uiMode
-                & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
-        int bg = dark ? Color.parseColor("#1b1220") : Color.parseColor("#f3ead8");
+        int bg = Color.parseColor("#1b1220");       // hra je vždycky tmavá, lišty musí ladit
 
         Window w = getWindow();
         w.setStatusBarColor(bg);
         w.setNavigationBarColor(bg);
-        if (!dark && android.os.Build.VERSION.SDK_INT >= 26) {
-            w.getDecorView().setSystemUiVisibility(
-                    View.SYSTEM_UI_FLAG_LIGHT_STATUS_BAR | View.SYSTEM_UI_FLAG_LIGHT_NAVIGATION_BAR);
-        }
 
         web = new WebView(this);
         web.setBackgroundColor(bg);
@@ -41,7 +34,19 @@ public class MainActivity extends Activity {
         s.setTextZoom(100);                     // velikost písma řídí stránka
         web.setWebViewClient(new WebViewClient());
         web.setOverScrollMode(View.OVER_SCROLL_NEVER);
-        setContentView(web);
+        // Android 15 a novější kreslí aplikaci i pod systémové lišty, proto se obsah odsadí sám
+        android.widget.FrameLayout root = new android.widget.FrameLayout(this);
+        root.setBackgroundColor(bg);
+        root.addView(web);
+        if (android.os.Build.VERSION.SDK_INT >= 35) {
+            root.setOnApplyWindowInsetsListener((v, i) -> {
+                android.graphics.Insets x = i.getInsets(android.view.WindowInsets.Type.systemBars()
+                        | android.view.WindowInsets.Type.displayCutout() | android.view.WindowInsets.Type.ime());
+                v.setPadding(x.left, x.top, x.right, x.bottom);
+                return android.view.WindowInsets.CONSUMED;
+            });
+        }
+        setContentView(root);
 
         if (savedInstanceState != null) {
             web.restoreState(savedInstanceState);

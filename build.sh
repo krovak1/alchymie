@@ -49,9 +49,9 @@ if [ ! -x "$SDKM" ]; then
   rm -rf "$TMP"
 fi
 
-echo "==> Instaluji SDK platformu 34 a build-tools (jen poprvé)"
+echo "==> Instaluji SDK platformu 36 a build-tools (jen poprvé)"
 yes | "$SDKM" --sdk_root="$SDK" --licenses >/dev/null || true
-"$SDKM" --sdk_root="$SDK" "platforms;android-34" "build-tools;34.0.0" "platform-tools" >/dev/null
+"$SDKM" --sdk_root="$SDK" "platforms;android-36" "build-tools;36.0.0" "platform-tools" >/dev/null
 
 echo "sdk.dir=$SDK" > local.properties
 chmod +x gradlew

@@ -49,9 +49,9 @@ if not exist "%SDKM%" (
   rmdir /s /q "!TMPD!"
 )
 
-echo ==^> Instaluji SDK platformu 34 a build-tools (jen poprve)
+echo ==^> Instaluji SDK platformu 36 a build-tools (jen poprve)
 (for /l %%i in (1,1,20) do @echo y) | call "%SDKM%" --sdk_root="%SDK%" --licenses >nul
-call "%SDKM%" --sdk_root="%SDK%" "platforms;android-34" "build-tools;34.0.0" "platform-tools" >nul
+call "%SDKM%" --sdk_root="%SDK%" "platforms;android-36" "build-tools;36.0.0" "platform-tools" >nul
 if errorlevel 1 ( echo Instalace SDK selhala & exit /b 1 )
 
 set "SDKF=%SDK:\=/%"

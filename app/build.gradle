@@ -22,12 +22,12 @@ if (!hasReleaseKey) {
 
 android {
     namespace 'cz.chromy.alchymie'
-    compileSdk 34
+    compileSdk 36
 
     defaultConfig {
         applicationId 'cz.chromy.alchymie'
         minSdk 26
-        targetSdk 34
+        targetSdk 36
         // Na GitHubu roste s každým buildem, aby šla nová verze nainstalovat přes starou
         def runNo = (System.getenv('GITHUB_RUN_NUMBER') ?: '0').toInteger()
         versionCode 1 + runNo
